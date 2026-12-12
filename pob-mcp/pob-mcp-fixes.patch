@@ -1,0 +1,290 @@
+diff --git a/lua/pob_bridge.lua b/lua/pob_bridge.lua
+index 8fbd82c..44b3b38 100644
+--- a/lua/pob_bridge.lua
++++ b/lua/pob_bridge.lua
+@@ -287,12 +287,15 @@ end
+ local Z_OK, Z_STREAM_END, Z_NO_FLUSH, Z_FINISH, Z_DEFLATED = 0, 1, 0, 4, 8
+ local ZLIB_VERSION = "1.2.11" -- only the major digit is actually checked by zlib
+ 
+-local function ffiDeflate(data)
++-- PoB contract (_SimpleGraphic.def.lua): Deflate emits a zlib header (gzip if
++-- isGzip); Inflate auto-detects zlib/gzip. Real PoB share codes start 0x78 0xDA.
++local function ffiDeflate(data, isGzip)
+ 	if not zlib then error("zlib is not available on this system", 0) end
+ 	local strm = ffi.new("pob_mcp_z_stream")
+-	local ret = zlib.deflateInit2_(strm, 9, Z_DEFLATED, -15, 8, 0, ZLIB_VERSION, ffi.sizeof(strm))
++	local ret = zlib.deflateInit2_(strm, 9, Z_DEFLATED, isGzip and 31 or 15, 8, 0, ZLIB_VERSION, ffi.sizeof(strm))
+ 	if ret ~= Z_OK then error("deflateInit2_ failed: code " .. ret, 0) end
+-	local inBuf = ffi.new("uint8_t[?]", #data, data)
++	local inBuf = ffi.new("uint8_t[?]", #data) -- no string initializer: it copies a trailing NUL (1-byte overflow)
++	ffi.copy(inBuf, data, #data)
+ 	strm.next_in = inBuf
+ 	strm.avail_in = #data
+ 	local bufSize = 65536
+@@ -315,12 +318,13 @@ local function ffiDeflate(data)
+ 	return table.concat(chunks)
+ end
+ 
+-local function ffiInflate(data)
++local function ffiInflate(data, windowBits)
+ 	if not zlib then error("zlib is not available on this system", 0) end
+ 	local strm = ffi.new("pob_mcp_z_stream")
+-	local ret = zlib.inflateInit2_(strm, -15, ZLIB_VERSION, ffi.sizeof(strm))
++	local ret = zlib.inflateInit2_(strm, windowBits, ZLIB_VERSION, ffi.sizeof(strm))
+ 	if ret ~= Z_OK then error("inflateInit2_ failed: code " .. ret, 0) end
+-	local inBuf = ffi.new("uint8_t[?]", #data, data)
++	local inBuf = ffi.new("uint8_t[?]", #data) -- no string initializer: it copies a trailing NUL (1-byte overflow)
++	ffi.copy(inBuf, data, #data)
+ 	strm.next_in = inBuf
+ 	strm.avail_in = #data
+ 	local bufSize = 65536
+@@ -350,8 +354,8 @@ local function ffiInflate(data)
+ 	return table.concat(chunks)
+ end
+ 
+-function Deflate(data)
+-	local ok, result = pcall(ffiDeflate, data)
++function Deflate(data, isGzip)
++	local ok, result = pcall(ffiDeflate, data, isGzip)
+ 	if ok then
+ 		return result
+ 	end
+@@ -359,7 +363,12 @@ function Deflate(data)
+ 	return ""
+ end
+ function Inflate(data)
+-	local ok, result = pcall(ffiInflate, data)
++	local ok, result = pcall(ffiInflate, data, 47) -- 15+32: auto-detect zlib/gzip
++	if ok and result ~= "" then
++		return result
++	end
++	-- fallback: raw deflate, as written by older pob-mcp exports
++	ok, result = pcall(ffiInflate, data, -15)
+ 	if ok then
+ 		return result
+ 	end
+@@ -396,8 +405,15 @@ local build = mainObject.main.modes["BUILD"]
+ -- ===========================================================================
+ 
+ local function refreshBuild()
++	local levelBefore = build.characterLevel
+ 	build.buildFlag = true
+ 	runCallback("OnFrame")
++	-- PoB auto-level (EstimatePlayerProgress) runs after BuildOutput in the same
++	-- frame; the GUI corrects on the next frame, headless must recalc once more.
++	if build.characterLevel ~= levelBefore then
++		build.buildFlag = true
++		runCallback("OnFrame")
++	end
+ end
+ 
+ local function ensureBuildLoaded()
+@@ -513,7 +529,12 @@ methods.get_stats = function(params)
+ 	local stats = { }
+ 	if params and params.fields then
+ 		for _, key in ipairs(params.fields) do
+-			stats[key] = scalarOrNull(output[key])
++			local minionKey = key:match("^Minion%.(.+)$")
++			if minionKey then
++				stats[key] = scalarOrNull(type(output.Minion) == "table" and output.Minion[minionKey] or nil)
++			else
++				stats[key] = scalarOrNull(output[key])
++			end
+ 		end
+ 	else
+ 		for key, value in pairs(output) do
+@@ -521,6 +542,14 @@ methods.get_stats = function(params)
+ 				stats[key] = value
+ 			end
+ 		end
++		-- minion builds: expose the minion's scalar output as "Minion.<key>"
++		if type(output.Minion) == "table" then
++			for key, value in pairs(output.Minion) do
++				if isScalar(value) then
++					stats["Minion." .. key] = value
++				end
++			end
++		end
+ 	end
+ 	return { stats = stats }
+ end
+@@ -561,13 +590,21 @@ end
+ 
+ methods.get_tree_state = function()
+ 	ensureBuildLoaded()
+-	local allocIds = json.array({ })
++	local allocIds, weaponSetIds = json.array({ }), json.array({ })
++	local ws1, ws2 = json.array({ }), json.array({ })
+ 	for id, node in pairs(build.spec.nodes) do
+ 		if node.alloc then
+ 			allocIds[#allocIds + 1] = id
++			if (node.allocMode or 0) ~= 0 then
++				weaponSetIds[#weaponSetIds + 1] = id
++				if node.allocMode == 2 then ws2[#ws2 + 1] = id else ws1[#ws1 + 1] = id end
++			end
+ 		end
+ 	end
+ 	table.sort(allocIds)
++	table.sort(weaponSetIds)
++	table.sort(ws1)
++	table.sort(ws2)
+ 	return {
+ 		classId = build.spec.curClassId,
+ 		ascendClassId = build.spec.curAscendClassId,
+@@ -575,6 +612,16 @@ methods.get_tree_state = function()
+ 		-- node) so this always agrees with the length of allocatedNodes below.
+ 		allocatedNodeCount = #allocIds,
+ 		allocatedNodes = allocIds,
++		-- PoE2 weapon-set passives (allocMode 1/2, separate point pool); live, since
++		-- AllocNode re-stamps nodes on its path with the current (main) mode
++		weaponSetNodes = weaponSetIds,
++		-- per set, and which weapon set the calculation uses now (poe2-skills: boss / clear loadouts)
++		weaponSet1Nodes = ws1,
++		weaponSet2Nodes = ws2,
++		activeWeaponSet = build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1,
++		-- the build's passive tree version (a build saved before an update keeps its old tree until converted)
++		treeVersion = build.spec.treeVersion,
++		latestTreeVersion = latestTreeVersion,
+ 	}
+ end
+ 
+@@ -639,6 +686,8 @@ methods.search_tree = function(params)
+ 				allocated = node.alloc == true,
+ 				ascendancyName = node.ascendancyName or json.null,
+ 				pathCost = node.path and #node.path or json.null,
++				allocMode = node.allocMode or 0, -- PoE2 weapon-set passives: 1/2 (separate point pool)
++				isAttribute = node.isAttribute == true,
+ 			}
+ 			if #results >= limit then
+ 				break
+@@ -655,11 +704,26 @@ methods.alloc_node = function(params)
+ 	if not id then error("params.id (node id) is required", 0) end
+ 	local node = build.spec.nodes[id]
+ 	if not node then error("unknown node id " .. tostring(params.id), 0) end
++	-- optional params.weaponSet (1 or 2): allocate as a weapon-set passive (PoE2), path included
++	local ws = tonumber(params.weaponSet or 0) or 0
++	local prev = build.spec.allocMode
++	if ws == 1 or ws == 2 then build.spec.allocMode = ws end
+ 	build.spec:AllocNode(node)
++	build.spec.allocMode = prev
+ 	refreshBuild()
+ 	return { ok = true }
+ end
+ 
++-- Which weapon set the calculation uses (1 or 2), like swapping weapons in game: weapon-set passives follow.
++methods.set_weapon_set = function(params)
++	ensureBuildLoaded()
++	local set = tonumber(params and params.set)
++	if set ~= 1 and set ~= 2 then error("params.set must be 1 or 2", 0) end
++	build.itemsTab.activeItemSet.useSecondWeaponSet = (set == 2)
++	refreshBuild()
++	return { ok = true, activeWeaponSet = set }
++end
++
+ methods.dealloc_node = function(params)
+ 	ensureBuildLoaded()
+ 	local id = tonumber(params and params.id)
+@@ -775,7 +839,7 @@ end
+ 
+ methods.create_spec = function(params)
+ 	ensureBuildLoaded()
+-	local newSpec = new("PassiveSpec", build, build.spec.treeVersion)
++	local newSpec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
+ 	newSpec.title = (params and params.title) or "New Tree"
+ 	newSpec:SelectClass(build.spec.curClassId)
+ 	newSpec:SelectAscendClass(build.spec.curAscendClassId)
+@@ -831,14 +895,21 @@ methods.list_slots = function()
+ 	ensureBuildLoaded()
+ 	local slots = json.array({ })
+ 	for _, slot in ipairs(build.itemsTab.orderedSlots) do
+-		local itemName = json.null
+-		if slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId] then
+-			itemName = build.itemsTab.items[slot.selItemId].name
++		local itemName, rarity, baseName, title = json.null, json.null, json.null, json.null
++		local item = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
++		if item then
++			itemName = item.name
++			rarity = item.rarity or json.null      -- NORMAL / MAGIC / RARE / UNIQUE
++			baseName = item.baseName or json.null
++			title = item.title or json.null
+ 		end
+ 		slots[#slots + 1] = {
+ 			slot = slot.slotName,
+ 			itemId = slot.selItemId or 0,
+ 			itemName = itemName,
++			rarity = rarity,
++			baseName = baseName,
++			title = title,
+ 		}
+ 	end
+ 	return { slots = slots }
+@@ -929,7 +1000,7 @@ end
+ methods.equip_item_raw = function(params)
+ 	ensureBuildLoaded()
+ 	if not params or not params.text then error("params.text (raw item text) is required", 0) end
+-	local item = new("Item", params.text)
++	local item = new("Item"):Item(params.text)
+ 	item:BuildAndParseRaw()
+ 	if not item.base then
+ 		error("could not parse item text (unrecognised base type or format)", 0)
+@@ -1013,10 +1084,34 @@ methods.set_main_skill = function(params)
+ 	local index = tonumber(params and params.index)
+ 	if not index then error("params.index is required", 0) end
+ 	build.mainSocketGroup = index
++	-- optional: which active skill inside the group (PoB's "Main Skill" second dropdown)
++	local active = tonumber(params and params.activeSkill)
++	if active and build.skillsTab.socketGroupList[index] then
++		build.skillsTab.socketGroupList[index].mainActiveSkill = active
++	end
+ 	refreshBuild()
+ 	return { ok = true }
+ end
+ 
++-- Every (socket group, active skill) pair PoB could use as the main skill.
++methods.list_main_skills = function()
++	ensureBuildLoaded()
++	local out = json.array({ })
++	for i, group in ipairs(build.skillsTab.socketGroupList) do
++		if group.enabled ~= false then
++			for j, skill in ipairs(group.displaySkillList or { }) do
++				local ok, name = pcall(function() return skill.activeEffect.grantedEffect.name end)
++				out[#out + 1] = {
++					group = i, activeSkill = j, name = ok and name or "?",
++					label = group.label or json.null, slot = group.slot or json.null,
++					isMain = (build.mainSocketGroup == i and (group.mainActiveSkill or 1) == j),
++				}
++			end
++		end
++	end
++	return { skills = out }
++end
++
+ local function requireGroup(groupIndex)
+ 	local group = build.skillsTab.socketGroupList[tonumber(groupIndex)]
+ 	if not group then error("unknown socket group index " .. tostring(groupIndex), 0) end
+@@ -1108,7 +1203,7 @@ local function getUniquesForSlot(slotName)
+ 	for _, list in pairs(data.uniques) do
+ 		for _, raw in ipairs(list) do
+ 			local ok = pcall(function()
+-				local item = new("Item", raw)
++				local item = new("Item"):Item(raw)
+ 				item:BuildAndParseRaw()
+ 				if item.base then
+ 					local ok2, primarySlot = pcall(function() return item:GetPrimarySlot() end)
+diff --git a/src/pob_mcp/importers.py b/src/pob_mcp/importers.py
+index e06b9c0..cc4eac4 100644
+--- a/src/pob_mcp/importers.py
++++ b/src/pob_mcp/importers.py
+@@ -33,7 +33,11 @@ async def load_build(bridge: BridgeProcess, source: str, name: str | None = None
+         return await bridge.call("load_build_xml", {"xml": source, "name": name or ""})
+ 
+     maybe_path = Path(source)
+-    if maybe_path.is_file():
++    try:
++        is_file = maybe_path.is_file()
++    except OSError:  # e.g. ENAMETOOLONG on macOS/Linux for long share codes
++        is_file = False
++    if is_file:
+         if maybe_path.suffix.lower() != ".xml":
+             raise ImportError_(f"expected a .xml build file, got: {maybe_path}")
+         xml_text = maybe_path.read_text(encoding="utf-8")

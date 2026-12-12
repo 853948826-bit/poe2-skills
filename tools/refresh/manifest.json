@@ -1,0 +1,40 @@
+{
+ "skills/poe2-map-mods/data/waystone_mods.json": {
+  "sha256": "27bb96105bc6f686ff854997de893199f1e7ccf6939c625a27770acb8ba45f3f",
+  "source": "https://poe2db.tw/us/Waystones (Waystones Mods, Desecrated Waystone Mods, Level Resist Penalty tabs)",
+  "read": "2026-12-12",
+  "game_version": "1.0.0 (checked 2026-12-12: poe2db's Waystones page matches every visible line and reward of this table, and the 1.0 patch notes list no waystone mod changes; the table was first read 2026-12-09 for 0.5)",
+  "counts": {
+   "mods": 106,
+   "desecrated": 19
+  }
+ },
+ "skills/poe2-atlas-tree/data/atlas_tree.json": {
+  "sha256": "b6d873a89e95d87aed56e983f07052d1d3352ceaca3c694194155e45a6e5e5b9",
+  "source": "poe2db.tw Atlas tree planner data (data_us.json, game 1.0.0)",
+  "read": "2026-12-12",
+  "game_version": "1.0.0",
+  "counts": {
+   "nodes": 282
+  }
+ },
+ "skills/poe2-loot-filter/scripts/poe2_filter_names.json": {
+  "sha256": "fa035861de87475cc98465f603751a52e813c35fea8b62704a70f6b0618c8cab",
+  "source": "NeverSink PoE2 filter (MIT) + PathOfBuilding-PoE2 Data/Bases",
+  "read": "2026-12-12",
+  "game_version": "1.0.0",
+  "counts": {
+   "bases": 2578
+  }
+ },
+ "shared/skilltree_1_0_0.json": {
+  "sha256": "c4d8bff9efb86578f015bbb732819ee58ceafdcde5da1347bd9d2e739687d323",
+  "source": "https://github.com/grindinggear/poe2-skilltree-export (data.json, tag 1.0.0), compacted by tools/gen_skilltree.py",
+  "read": "2026-12-11",
+  "game_version": "1.0.0",
+  "counts": {
+   "nodes": 4981,
+   "edges": 5651
+  }
+ }
+}

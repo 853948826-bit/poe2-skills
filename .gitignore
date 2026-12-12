@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+dist/
+tests/out/
+tools/refresh/cache/
+tools/refresh/backup/
+tools/refresh/staging/

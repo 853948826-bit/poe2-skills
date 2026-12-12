@@ -1,0 +1,1670 @@
+{
+"source": "https://poe2db.tw/us/Waystones (Waystones Mods, Desecrated Waystone Mods, Level Resist Penalty tabs)",
+"read": "2026-12-12",
+"game_version": "1.0.0 (checked 2026-12-12: poe2db's Waystones page matches every visible line and reward of this table, and the 1.0 patch notes list no waystone mod changes; the table was first read 2026-12-09 for 0.5)",
+"mods": [
+[
+"Suffix",
+[
+"Rare Monsters have 1 additional Modifiers",
+"10% increased Waystones found in Area",
+"25% increased Rare Monsters"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (5—9)% of Damage as Extra Fire",
+"Monsters have 16% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (10—14)% of Damage as Extra Fire",
+"Monsters have 16% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (15—19)% of Damage as Extra Fire",
+"Monsters have 16% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (20—24)% of Damage as Extra Fire",
+"Monsters have 16% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (5—9)% of Damage as Extra Cold",
+"14% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (10—14)% of Damage as Extra Cold",
+"14% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (15—19)% of Damage as Extra Cold",
+"14% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (20—24)% of Damage as Extra Cold",
+"14% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (5—9)% of Damage as Extra Lightning",
+"8% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (10—14)% of Damage as Extra Lightning",
+"8% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (15—19)% of Damage as Extra Lightning",
+"8% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (20—24)% of Damage as Extra Lightning",
+"8% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(5—9)% increased Monster Damage",
+"25% more Magic and Rare Monsters",
+"Rare Monsters have 25% more chance of Monster Modifiers",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(10—14)% increased Monster Damage",
+"25% more Magic and Rare Monsters",
+"Rare Monsters have 25% more chance of Monster Modifiers",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(15—19)% increased Monster Damage",
+"25% more Magic and Rare Monsters",
+"Rare Monsters have 25% more chance of Monster Modifiers",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(20—24)% increased Monster Damage",
+"25% more Magic and Rare Monsters",
+"Rare Monsters have 25% more chance of Monster Modifiers",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (10—15)% increased Attack, Cast and Movement Speed",
+"9% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (80—120)% increased Critical Hit Chance",
+"Monsters have +(11—15)% Critical Damage Bonus",
+"9% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (140—180)% increased Critical Hit Chance",
+"Monsters have +(16—20)% Critical Damage Bonus",
+"9% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (200—240)% increased Critical Hit Chance",
+"Monsters have +(21—25)% Critical Damage Bonus",
+"9% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (260—300)% increased Critical Hit Chance",
+"Monsters have +(26—30)% Critical Damage Bonus",
+"9% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(10—14)% more Monster Life",
+"23% more Magic and Rare Monsters",
+"Rare Monsters have 23% more chance of Monster Modifiers",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(15—19)% more Monster Life",
+"23% more Magic and Rare Monsters",
+"Rare Monsters have 23% more chance of Monster Modifiers",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(20—25)% more Monster Life",
+"23% more Magic and Rare Monsters",
+"Rare Monsters have 23% more chance of Monster Modifiers",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"(26—30)% more Monster Life",
+"23% more Magic and Rare Monsters",
+"Rare Monsters have 23% more chance of Monster Modifiers",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"+(20—24)% Monster Elemental Resistances",
+"14% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"+(25—29)% Monster Elemental Resistances",
+"14% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"+(30—34)% Monster Elemental Resistances",
+"14% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"+(35—40)% Monster Elemental Resistances",
+"14% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters are Armoured",
+"18% more Magic and Rare Monsters",
+"Rare Monsters have 18% more chance of Monster Modifiers",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters are Evasive",
+"6% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters gain (12—25)% of maximum Life as Extra maximum Energy Shield",
+"13% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (13—19)% chance to Poison on Hit",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (20—26)% chance to Poison on Hit",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (27—33)% chance to Poison on Hit",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (34—40)% chance to Poison on Hit",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (5—10)% chance to inflict Bleeding on Hit",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (10—15)% chance to inflict Bleeding on Hit",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (15—20)% chance to inflict Bleeding on Hit",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (20—25)% chance to inflict Bleeding on Hit",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters have (30—39)% increased Ailment Threshold",
+"Monsters have (30—39)% increased Stun Threshold",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters have (50—59)% increased Ailment Threshold",
+"Monsters have (40—49)% increased Stun Threshold",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters have (70—79)% increased Ailment Threshold",
+"Monsters have (60—69)% increased Stun Threshold",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters have (70—79)% increased Ailment Threshold",
+"Monsters have (70—79)% increased Stun Threshold",
+"Monsters have 13% more Effectiveness",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters Break Armour equal to (15—20)% of Physical Damage dealt",
+"19% more Magic and Rare Monsters",
+"Rare Monsters have 19% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters Break Armour equal to (20—25)% of Physical Damage dealt",
+"19% more Magic and Rare Monsters",
+"Rare Monsters have 19% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters Break Armour equal to (25—30)% of Physical Damage dealt",
+"19% more Magic and Rare Monsters",
+"Rare Monsters have 19% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters Break Armour equal to (30—45)% of Physical Damage dealt",
+"19% more Magic and Rare Monsters",
+"Rare Monsters have 19% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (10—20)% increased Accuracy Rating",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (20—30)% increased Accuracy Rating",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (30—40)% increased Accuracy Rating",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (40—50)% increased Accuracy Rating",
+"7% more Pack size",
+"10% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (5—9)% of Damage as Extra Chaos",
+"15% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (10—14)% of Damage as Extra Chaos",
+"15% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (15—19)% of Damage as Extra Chaos",
+"15% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters deal (20—24)% of Damage as Extra Chaos",
+"15% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (50—60)% increased Stun Buildup",
+"Monsters have 13% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (70—80)% increased Stun Buildup",
+"Monsters have 13% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (90—100)% increased Stun Buildup",
+"Monsters have 13% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters have (100—110)% increased Stun Buildup",
+"Monsters have 13% more Effectiveness",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monster have (60—79)% increased Elemental Ailment Application",
+"11% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monster have (80—99)% increased Elemental Ailment Application",
+"11% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monster have (100—119)% increased Elemental Ailment Application",
+"11% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monster have (120—130)% increased Elemental Ailment Application",
+"11% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters fire 2 additional Projectiles",
+"9% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monsters fire 3 additional Projectiles",
+"9% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters have 50% increased Area of Effect",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players are periodically Cursed with Enfeeble",
+"Monsters have 16% more Effectiveness",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players are periodically Cursed with Temporal Chains",
+"8% more Pack size",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players are periodically Cursed with Elemental Weakness",
+"13% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Ignited Ground",
+"Monsters have 15% more Effectiveness",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [4]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Ignited Ground",
+"Monsters have 15% more Effectiveness",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [5]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Ignited Ground",
+"Monsters have 15% more Effectiveness",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [6]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Ignited Ground",
+"Monsters have 15% more Effectiveness",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [7]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Chilled Ground",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [3]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Chilled Ground",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [4]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Chilled Ground",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [5]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Chilled Ground",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [6]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Shocked Ground",
+"7% more Pack size",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [5]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Shocked Ground",
+"7% more Pack size",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [6]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Shocked Ground",
+"7% more Pack size",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [7]"
+]
+],
+[
+"Suffix",
+[
+"Area has patches of Shocked Ground",
+"7% more Pack size",
+"15% more Waystones found in Area",
+"map ground effect patches per 100 tiles [8]"
+]
+],
+[
+"Prefix",
+[
+"Monster Damage Penetrates (6—8)% Elemental Resistances",
+"16% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monster Damage Penetrates (9—11)% Elemental Resistances",
+"16% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monster Damage Penetrates (12—14)% Elemental Resistances",
+"16% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Prefix",
+[
+"Monster Damage Penetrates (14—16)% Elemental Resistances",
+"16% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(-4—-3)% maximum Player Resistances",
+"10% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(-6—-4)% maximum Player Resistances",
+"10% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(-8—-6)% maximum Player Resistances",
+"10% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(-10—-8)% maximum Player Resistances",
+"10% more Pack size",
+"25% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players gain (20—24)% reduced Flask Charges",
+"7% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players gain (25—29)% reduced Flask Charges",
+"7% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players gain (30—35)% reduced Flask Charges",
+"7% more Pack size",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players have (20—29)% less Recovery Rate of Life and Energy Shield",
+"15% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players have (30—35)% less Recovery Rate of Life and Energy Shield",
+"15% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players have (36—40)% less Recovery Rate of Life and Energy Shield",
+"15% more Rarity of Items found in this Area",
+"20% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players have (15—20)% less Cooldown Recovery Rate",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players have (20—25)% less Cooldown Recovery Rate",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Players have (25—30)% less Cooldown Recovery Rate",
+"12% more Rarity of Items found in this Area",
+"15% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters take (15—19)% reduced Extra Damage from Critical Hits",
+"18% more Magic and Rare Monsters",
+"Rare Monsters have 18% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters take (20—25)% reduced Extra Damage from Critical Hits",
+"18% more Magic and Rare Monsters",
+"Rare Monsters have 18% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"Monsters take (26—30)% reduced Extra Damage from Critical Hits",
+"18% more Magic and Rare Monsters",
+"Rare Monsters have 18% more chance of Monster Modifiers",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(20—30)% less effect of Curses on Monsters",
+"10% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(30—40)% less effect of Curses on Monsters",
+"10% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+],
+[
+"Suffix",
+[
+"(40—50)% less effect of Curses on Monsters",
+"10% more Rarity of Items found in this Area",
+"10% more Waystones found in Area"
+]
+]
+],
+"desecrated": [
+[
+"Prefix",
+[
+"Abyssal Monsters grant (50—100)% increased Experience"
+],
+{
+"waystones": 20,
+"pack_size": 16
+}
+],
+[
+"Prefix",
+[
+"Area contains (2—3) additional Abysses"
+],
+{
+"rarity": 25,
+"waystones": 20
+}
+],
+[
+"Prefix",
+[
+"Abysses spawn (50—100)% increased Monsters"
+],
+{
+"waystones": 20,
+"pack_size": 12
+}
+],
+[
+"Prefix",
+[
+"3 additional Rare Monsters are spawned from Abysses",
+"Area contains (14—18) additional Abysses",
+"Area is overrun by the Abyssal"
+],
+{
+"waystones": 25,
+"pack_size": 10
+}
+],
+[
+"Prefix",
+[
+"Abysses lead to an Abyssal Boss"
+],
+{
+"rarity": 25,
+"waystones": 10
+}
+],
+[
+"Prefix",
+[
+"Area contains 1 additional Incubator Queens"
+],
+{
+"waystones": 25,
+"pack_size": 12
+}
+],
+[
+"Prefix",
+[
+"Abyss Pits have (50—80)% chance to spawn all Monsters as at least Magic",
+"Abyss Cracks have (40—60)% chance to spawn all Monsters as at least Magic"
+],
+{
+"waystones": 25,
+"magic_packs": 40
+}
+],
+[
+"Prefix",
+[
+"Abysses lead to an Abyssal Depths"
+],
+{
+"rarity": 25,
+"waystones": 20
+}
+],
+[
+"Prefix",
+[
+"Abyssal Monsters have increased Difficulty and Reward for each closed Pit"
+],
+{
+"waystones": 20,
+"pack_size": 12
+}
+],
+[
+"Prefix",
+[
+"Abyss Pits in Area always have Rewards"
+],
+{
+"waystones": 25,
+"magic_packs": 40,
+"rare_packs": 30
+}
+],
+[
+"Prefix",
+[
+"Natural Rare Monsters in Area have 1 extra Abyssal Modifiers"
+],
+{
+"waystones": 25,
+"rare_packs": 30
+}
+],
+[
+"Suffix",
+[
+"Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence",
+"Players steal the Eaten Souls of Slain Rare Monsters in Area"
+],
+{
+"waystones": 25,
+"pack_size": 18
+}
+],
+[
+"Suffix",
+[
+"Players and their Minions deal no damage for 3 out of every 10 seconds"
+],
+{
+"waystones": 40,
+"rare_packs": 50
+}
+],
+[
+"Suffix",
+[
+"Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently"
+],
+{
+"rarity": 45,
+"waystones": 25
+}
+],
+[
+"Suffix",
+[
+"Monsters inflict 1 Grasping Vines on Hit"
+],
+{
+"waystones": 30,
+"pack_size": 22
+}
+],
+[
+"Suffix",
+[
+"Players are Marked for Death for 10 seconds after killing a Rare or Unique monster"
+],
+{
+"rarity": 40,
+"waystones": 25,
+"pack_size": 10
+}
+],
+[
+"Suffix",
+[
+"Area has patches of Mana Siphoning Ground"
+],
+{
+"waystones": 35,
+"pack_size": 18
+}
+],
+[
+"Suffix",
+[],
+{
+"waystones": 20,
+"pack_size": 22
+}
+],
+[
+"Suffix",
+[],
+{
+"waystones": 25,
+"rare_packs": 50
+}
+]
+],
+"resist_penalty_by_area_level": [
+[
+1,
+0
+],
+[
+16,
+-10
+],
+[
+33,
+-20
+],
+[
+45,
+-30
+],
+[
+54,
+-40
+],
+[
+60,
+-50
+],
+[
+65,
+-60
+]
+],
+"mods_zh": [
+[
+"稀有怪物额外具有 1 个词缀",
+"区域内找到的引路石数量提高 10%",
+"稀有怪物数量提高 25%"
+],
+[
+"怪物造成相当于伤害 (5—9)% 的额外火焰伤害",
+"怪物的强度总增 16%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (10—14)% 的额外火焰伤害",
+"怪物的强度总增 16%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (15—19)% 的额外火焰伤害",
+"怪物的强度总增 16%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (20—24)% 的额外火焰伤害",
+"怪物的强度总增 16%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (5—9)% 的额外冰霜伤害",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (10—14)% 的额外冰霜伤害",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (15—19)% 的额外冰霜伤害",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (20—24)% 的额外冰霜伤害",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (5—9)% 的额外闪电伤害",
+"怪物群规模总增 8%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (10—14)% 的额外闪电伤害",
+"怪物群规模总增 8%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (15—19)% 的额外闪电伤害",
+"怪物群规模总增 8%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (20—24)% 的额外闪电伤害",
+"怪物群规模总增 8%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物伤害提高 (5—9)%",
+"魔法和稀有怪物总增 25%",
+"稀有怪物有怪物词缀的几率总增 25%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"怪物伤害提高 (10—14)%",
+"魔法和稀有怪物总增 25%",
+"稀有怪物有怪物词缀的几率总增 25%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"怪物伤害提高 (15—19)%",
+"魔法和稀有怪物总增 25%",
+"稀有怪物有怪物词缀的几率总增 25%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"怪物伤害提高 (20—24)%",
+"魔法和稀有怪物总增 25%",
+"稀有怪物有怪物词缀的几率总增 25%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"怪物的攻击，施法，移动速度提高 (10—15)%",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"怪物暴击率提高 (80—120)%",
+"+(11—15)% 怪物暴击伤害加成",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物暴击率提高 (140—180)%",
+"+(16—20)% 怪物暴击伤害加成",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物暴击率提高 (200—240)%",
+"+(21—25)% 怪物暴击伤害加成",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物暴击率提高 (260—300)%",
+"+(26—30)% 怪物暴击伤害加成",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物生命总增 (10—14)%",
+"魔法和稀有怪物总增 23%",
+"稀有怪物有怪物词缀的几率总增 23%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物生命总增 (15—19)%",
+"魔法和稀有怪物总增 23%",
+"稀有怪物有怪物词缀的几率总增 23%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物生命总增 (20—25)%",
+"魔法和稀有怪物总增 23%",
+"稀有怪物有怪物词缀的几率总增 23%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物生命总增 (26—30)%",
+"魔法和稀有怪物总增 23%",
+"稀有怪物有怪物词缀的几率总增 23%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"+(20—24)% 怪物的元素抗性",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"+(25—29)% 怪物的元素抗性",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"+(30—34)% 怪物的元素抗性",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"+(35—40)% 怪物的元素抗性",
+"该区域内物品稀有度总增 14%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物具有护甲",
+"魔法和稀有怪物总增 18%",
+"稀有怪物有怪物词缀的几率总增 18%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物具有闪避",
+"怪物群规模总增 6%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物将生命上限的 (12—25)% 转化为额外能量护盾上限",
+"该区域内物品稀有度总增 13%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的击中有 (13—19)% 的几率造成中毒",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (20—26)% 的几率造成中毒",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (27—33)% 的几率造成中毒",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (34—40)% 的几率造成中毒",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (5—10)% 的几率造成流血",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (10—15)% 的几率造成流血",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (15—20)% 的几率造成流血",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的击中有 (20—25)% 的几率造成流血",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的异常状态阈值提高 (30—39)%",
+"怪物的晕眩阈值提高 (30—39)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的异常状态阈值提高 (50—59)%",
+"怪物的晕眩阈值提高 (40—49)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的异常状态阈值提高 (70—79)%",
+"怪物的晕眩阈值提高 (60—69)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的异常状态阈值提高 (70—79)%",
+"怪物的晕眩阈值提高 (70—79)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物粉碎护甲，相当于造成物理伤害的 (15—20)%",
+"魔法和稀有怪物总增 19%",
+"稀有怪物有怪物词缀的几率总增 19%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物粉碎护甲，相当于造成物理伤害的 (20—25)%",
+"魔法和稀有怪物总增 19%",
+"稀有怪物有怪物词缀的几率总增 19%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物粉碎护甲，相当于造成物理伤害的 (25—30)%",
+"魔法和稀有怪物总增 19%",
+"稀有怪物有怪物词缀的几率总增 19%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物粉碎护甲，相当于造成物理伤害的 (30—45)%",
+"魔法和稀有怪物总增 19%",
+"稀有怪物有怪物词缀的几率总增 19%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的命中值提高 (10—20)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的命中值提高 (20—30)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的命中值提高 (30—40)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物的命中值提高 (40—50)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物造成相当于伤害 (5—9)% 的额外混沌伤害",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (10—14)% 的额外混沌伤害",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (15—19)% 的额外混沌伤害",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物造成相当于伤害 (20—24)% 的额外混沌伤害",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的晕眩积蓄提高 (50—60)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的晕眩积蓄提高 (70—80)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的晕眩积蓄提高 (90—100)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的晕眩积蓄提高 (100—110)%",
+"怪物的强度总增 13%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的元素异常状态应用提高 (60—79)%",
+"该区域内物品稀有度总增 11%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的元素异常状态应用提高 (80—99)%",
+"该区域内物品稀有度总增 11%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的元素异常状态应用提高 (100—119)%",
+"该区域内物品稀有度总增 11%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物的元素异常状态应用提高 (120—130)%",
+"该区域内物品稀有度总增 11%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物可以发射 2 个额外投射物",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"怪物可以发射 3 个额外投射物",
+"怪物群规模总增 9%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"怪物效果区域的提高 50%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家周期性受到衰弱诅咒",
+"怪物的强度总增 16%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家周期性受到时空锁链诅咒",
+"怪物群规模总增 8%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家周期性受到元素要害诅咒",
+"该区域内物品稀有度总增 13%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"区域内有点燃地面",
+"怪物的强度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有点燃地面",
+"怪物的强度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有点燃地面",
+"怪物的强度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有点燃地面",
+"怪物的强度总增 15%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有冰缓地面",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有冰缓地面",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有冰缓地面",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有冰缓地面",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有感电地面",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有感电地面",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有感电地面",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"区域内有感电地面",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"召唤生物的伤害穿透 (6—8)% 元素抗性",
+"该区域内物品稀有度总增 16%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"召唤生物的伤害穿透 (9—11)% 元素抗性",
+"该区域内物品稀有度总增 16%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"召唤生物的伤害穿透 (12—14)% 元素抗性",
+"该区域内物品稀有度总增 16%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"召唤生物的伤害穿透 (14—16)% 元素抗性",
+"该区域内物品稀有度总增 16%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家的抗性上限 (-4—-3)%",
+"怪物群规模总增 10%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"玩家的抗性上限 (-6—-4)%",
+"怪物群规模总增 10%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"玩家的抗性上限 (-8—-6)%",
+"怪物群规模总增 10%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"玩家的抗性上限 (-10—-8)%",
+"怪物群规模总增 10%",
+"区域内找到的引路石数量总增 25%"
+],
+[
+"玩家获得的药剂充能降低 (20—24)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"玩家获得的药剂充能降低 (25—29)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"玩家获得的药剂充能降低 (30—35)%",
+"怪物群规模总增 7%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"玩家的生命和能量护盾总回复速度总降 (20—29)%",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家的生命和能量护盾总回复速度总降 (30—35)%",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家的生命和能量护盾总回复速度总降 (36—40)%",
+"该区域内物品稀有度总增 15%",
+"区域内找到的引路石数量总增 20%"
+],
+[
+"玩家的冷却回复率总降 (15—20)%",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"玩家的冷却回复率总降 (20—25)%",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"玩家的冷却回复率总降 (25—30)%",
+"该区域内物品稀有度总增 12%",
+"区域内找到的引路石数量总增 15%"
+],
+[
+"怪物受到的暴击伤害降低 (15—19)%",
+"魔法和稀有怪物总增 18%",
+"稀有怪物有怪物词缀的几率总增 18%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物受到的暴击伤害降低 (20—25)%",
+"魔法和稀有怪物总增 18%",
+"稀有怪物有怪物词缀的几率总增 18%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物受到的暴击伤害降低 (26—30)%",
+"魔法和稀有怪物总增 18%",
+"稀有怪物有怪物词缀的几率总增 18%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物受到的诅咒效果总降 (20—30)%",
+"该区域内物品稀有度总增 10%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物受到的诅咒效果总降 (30—40)%",
+"该区域内物品稀有度总增 10%",
+"区域内找到的引路石数量总增 10%"
+],
+[
+"怪物受到的诅咒效果总降 (40—50)%",
+"该区域内物品稀有度总增 10%",
+"区域内找到的引路石数量总增 10%"
+]
+],
+"zh_source": "https://poe2db.tw/cn/Waystones (read 2026-12-10); in-game Chinese text may differ by client: test the regex in game; 1.0: poe2db/cn has no waystone mod tab on 2026-12-12, so the Chinese lines are kept from the 0.5 read (the English lines are unchanged)"
+}
