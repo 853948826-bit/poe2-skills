@@ -140,6 +140,7 @@ python3 install.py --dry-run    # see first what it would change
 An installed skill with the same name is first moved to `~/.poe2-skills/backup/<time>/`; other skills are not touched.
 Not used to a terminal? Give `AI安装指引.md` (agent install guide, in Chinese) to your agent and ask it to install from it; it asks
 before each change and runs `python3 install.py --doctor` at the end. Player community (QQ group): 1049254540.
+Lite edition source: https://github.com/853948826-bit/poe2-skills
 Then ask your agent in plain words, for example "my build keeps getting one-shot in maps" or "make me a loot filter".
 
 ## Requirements (skills marked PoB)
@@ -193,7 +194,7 @@ python3 install.py --dry-run    # 先看会改什么
 装好后直接用大白话问助手，比如「我的 BD 刷图老被秒」「帮我做个物品过滤器」。
 
 **不会用命令行？** 把本文件夹里的 `AI安装指引.md` 交给你的 AI 助手，说「按这个文档帮我安装」，它会征得你同意后一步步装好并自检。
-玩家使用说明见 `使用说明.md`。游戏交流 QQ 群：1049254540。
+玩家使用说明见 `使用说明.md`。游戏交流 QQ 群：1049254540。精简版开源仓库：https://github.com/853948826-bit/poe2-skills
 
 ## 运行环境（标了 PoB 的 skill）
 
