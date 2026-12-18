@@ -66,13 +66,13 @@ def route(key, have):
 
 async def checkup(a):
     import poe2pob as P
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     pool = P.Pool(1)
     try:
         b = pool.ws[0]
         await b.start()
-        await load_build(b, P.normalize_source(a.build), "coach")
-        st = (await b.call("get_stats", {"fields": FIELDS + [d + "MaximumHitTaken" for d in P.DT]}))["stats"]
+        audit = await load_build(b, P.normalize_source(a.build), "coach")
+        st = (await b.call("get_stats", {"fields": FIELDS + ["Missing" + x + "Resist" for x in ("Fire","Cold","Lightning")] + [d + "MaximumHitTaken" for d in P.DT]}))["stats"]
         char = await b.call("get_character")
         tree = await b.call("get_tree_state")
         main = next((m["name"] for m in (await b.call("list_main_skills"))["skills"] if m["isMain"]), None)
@@ -80,9 +80,9 @@ async def checkup(a):
         await pool.close()
     hits = {d: round(P.num(st, d + "MaximumHitTaken")) for d in P.DT if P.num(st, d + "MaximumHitTaken") > 0}
     res = {r: P.num(st, r + "Resist") for r in ("Fire", "Cold", "Lightning", "Chaos")}
-    summary = {"class": char.get("className"), "ascendancy": char.get("ascendClassName"), "level": char.get("level"), "main_skill": main,
+    summary = {"import_check": audit, "class": char.get("className"), "ascendancy": char.get("ascendClassName"), "level": char.get("level"), "main_skill": main,
                "dps": round(P.dps(st)), "ehp": round(P.num(st, "TotalEHP")), "life": P.num(st, "Life"), "es": P.num(st, "EnergyShield"),
-               "max_hit": hits, "resistances": res, "spirit_free": P.num(st, "SpiritUnreserved"),
+               "max_hit": hits, "resistances": res, "resistance_gaps": {r: P.num(st, "Missing" + r + "Resist") for r in ("Fire","Cold","Lightning")}, "spirit_free": P.num(st, "SpiritUnreserved"),
                "mana_sustain": None if P.mana_sustain(st) is None else round(P.mana_sustain(st), 2),
                "move_speed": round(P.num(st, "EffectiveMovementSpeedMod"), 3),
                "tree_version": tree.get("treeVersion"), "latest_tree_version": tree.get("latestTreeVersion")}
@@ -92,7 +92,7 @@ async def checkup(a):
         issues.append({**route("old_tree", have), "detail": f"{tree['treeVersion']} -> {tree['latestTreeVersion']}", "weight": 5})
     if P.dps(st) < 1000:
         issues.append({**route("main_skill", have), "detail": f"{main}: {P.dps(st):,.0f} DPS", "weight": 4})
-    low = [r for r in ("Fire", "Cold", "Lightning") if res[r] < 75]
+    low = [r for r in ("Fire", "Cold", "Lightning") if P.num(st, "Missing" + r + "Resist") > 0]
     if low:
         issues.append({**route("resist", have), "detail": ", ".join(f"{r} {res[r]:.0f}%" for r in low), "weight": 3})
     if res["Chaos"] < 0:
@@ -162,4 +162,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

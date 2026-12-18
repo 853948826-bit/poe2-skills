@@ -5,6 +5,9 @@ description: Path of Exile 2 (PoE2) passive-tree diagnosis and respec, done toge
 
 # PoE2 passive-tree diagnosis and respec (human in the loop)
 
+For PoB calculations use the pinned 1.0 engine and bundled bridge patch. If the script rejects an old tree, missing points, a third weapon set or a mismatched group, stop. Ask the player to verify and re-export in PoB. Never edit the version label or use a previous result to bypass the check.
+
+
 ## Rules
 
 1. **The player decides; you bring evidence.** Never pick the direction for them, and never present one calculation as the final answer. For every change, state the gain and the cost and let the player choose.

@@ -19,7 +19,7 @@ except ImportError:
     kb = None
 
 FIELDS = ["Life", "EnergyShield", "Mana", "TotalEHP", "CombinedDPS", "TotalDPS", "Minion.CombinedDPS",
-          "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Spirit", "SpiritUnreserved",
+          "MissingFireResist", "MissingColdResist", "MissingLightningResist", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Spirit", "SpiritUnreserved",
           "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate", "ManaOnHitRate", "ManaRecovery",
           "EffectiveMovementSpeedMod", "Str", "Dex", "Int"] + [d + "MaximumHitTaken" for d in P.DT]
 LANG = "en"
@@ -34,7 +34,7 @@ def tr(k):
 
 
 async def extract(b, src, info):
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     await load_build(b, P.normalize_source(src), "meta")
     ch = await b.call("get_character")
     st = (await b.call("get_stats", {"fields": FIELDS}))["stats"]
@@ -46,7 +46,7 @@ async def extract(b, src, info):
     supports = [g["nameSpec"] for g in (main or {}).get("gems", []) if g.get("nameSpec") and str(g.get("skillId", "")).startswith("Support")]
     nodes = [info[i] for i in ids if i in info]
     return {
-        "src": src[:120], "class": ch.get("className"), "ascendancy": ch.get("ascendClassName"), "level": ch.get("level"),
+        "src": hashlib.sha256(src.encode()).hexdigest()[:12], "class": ch.get("className"), "ascendancy": ch.get("ascendClassName"), "level": ch.get("level"),
         "main_skill": main_name, "supports": supports,
         "all_skills": sorted({g.get("nameSpec") for grp in sk for g in grp.get("gems", []) if g.get("nameSpec")}),
         "keystones": sorted(n["name"] for n in nodes if n["type"] == "Keystone"),
@@ -56,7 +56,7 @@ async def extract(b, src, info):
         "stats": {"dps": P.dps(st), "ehp": P.num(st, "TotalEHP"), "life": P.num(st, "Life"), "es": P.num(st, "EnergyShield"),
                   "max_hit": P.min_hit(st), "mana_sustain": P.mana_sustain(st), "move_speed": P.num(st, "EffectiveMovementSpeedMod"),
                   "spirit_free": P.num(st, "SpiritUnreserved"), "chaos_res": P.num(st, "ChaosResist"),
-                  "res_capped": all(P.num(st, r) >= 75 for r in ("FireResist", "ColdResist", "LightningResist"))},
+                  "res_capped": all(P.num(st, "Missing" + r) == 0 for r in ("FireResist", "ColdResist", "LightningResist"))},
     }
 
 
@@ -134,6 +134,7 @@ def compare(me, agg, ok):
 def brief(r, path=None):
     L = [f"meta: {r.get('label') or '-'} | builds {r['aggregate']['builds']} (failed {len(r['failures'])}) | cache={r.get('cache', '-')}"]
     a = r["aggregate"]
+    L.append(f"input {r['sample_count']}, valid {r['valid_count']}, matched {r['matched_count']}")
     L.append("ascendancy: " + ", ".join(a["ascendancy"]) + " | main skill: " + ", ".join(a["main_skill"]))
     for k in ("keystones", "supports", "notables", "ascendancy_notables", "other_skills"):
         L.append(f"{'all gems' if k == 'other_skills' else k}: {tr('core')} {', '.join(a[k]['core'][:12]) or '-'} | {tr('flex')} {', '.join(a[k]['flex'][:10]) or '-'}")
@@ -154,7 +155,7 @@ def brief(r, path=None):
 
 async def run(a):
     lines = [l.strip() for l in P.user_path(a.peers).read_text().splitlines() if l.strip() and not l.startswith("#")]
-    key = hashlib.sha256(json.dumps([sorted(lines), a.compare, a.label, a.lang]).encode()).hexdigest()
+    key = None  # peer lists and live URLs may change independently
     if kb and not a.no_cache and (hit := kb.cache_get(key)):
         return {**hit, "cache": "hit"}, key
     pool = P.Pool(a.workers)
@@ -170,10 +171,14 @@ async def run(a):
     finally:
         await pool.close()
     ok = [r for r in res if "error" not in r]
+    valid = len(ok)
+    if a.main_skill:
+        ok = [r for r in ok if (r["main_skill"] or "").casefold() == a.main_skill.casefold()]
     if not ok:
-        return {"error": "no reference build loaded", "failures": res}, None
+        return {"error": "no compatible reference build matched", "sample_count": len(lines), "valid_count": valid,
+                "failures": [r for r in res if "error" in r]}, None
     agg = aggregate(ok)
-    report = {"label": a.label, "aggregate": agg, "failures": [r for r in res if "error" in r]}
+    report = {"label": a.label, "sample_count": len(lines), "valid_count": valid, "matched_count": len(ok), "aggregate": agg, "failures": [r for r in res if "error" in r]}
     if me and "error" not in me:
         report["compare"] = compare(me, agg, ok)
     elif me:
@@ -186,6 +191,7 @@ def main():
     global LANG
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--peers", required=True, help="file with one reference build per line")
+    p.add_argument("--main-skill", help="exact active main skill to include")
     p.add_argument("--compare", help="the player's own build (code, URL, file) to compare against the archetype")
     p.add_argument("--label", help="archetype name for the report, e.g. 'Pathfinder Comet'")
     p.add_argument("--lang", default="en", choices=["en", "zh"])
@@ -211,4 +217,8 @@ def main():
 
 if __name__ == "__main__":
     P.ensure_runtime(__file__)
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

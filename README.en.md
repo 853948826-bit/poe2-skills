@@ -1,4 +1,4 @@
-# poe2-skills 2026.12.12 (lite)
+# poe2-skills 2026.12.18 (lite)
 
 Path of Exile 2 skills for AI agents: Claude Code, WorkBuddy and DeepSeek Harness (dsh). Each skill works with the player:
 it asks first, computes with the real Path of Building engine where it can, labels every claim by source, and lets the
@@ -15,7 +15,7 @@ Lite: every skill except the market and trading ones (stockpiling, flipping, bud
 | `poe2-coach` | PoB | Path of Exile 2 (PoE2) coach and starting point for the poe2 skills. When a player describes a situation in their own words (my build feels weak, I keep dying, what should I do next, help me with PoE2), it asks the few questions that matter, keeps a short player profile, runs a quick Path of Building checkup of the build (damage, EHP, max hit per damage type, resistances, attributes, Spirit, mana, speed) and hands over to the right specialist skill - or a chain of them - among those installed. Use when the request is broad, mixes several topics, or names no specific tool. |
 | `poe2-gear-system` | PoB | Path of Exile 2 (PoE2) gear system planning with the player. Tries candidate uniques slot by slot in the Path of Building engine (popular ones from a meta analysis, or every unique PoB knows), shows what each swap gains and costs, which new gaps it opens (resistances, attributes, Spirit) and which current mods would be lost, then plans a whole set and lists what the remaining rare slots must cover. Use for which uniques to build around, what to buy next for a build, gear upgrade plans within a budget, or why a swap made the character weaker. |
 | `poe2-graphics` | - | Path of Exile 2 (PoE2) graphics settings tuned with the player. Asks for the hardware, monitor and goal (frame rate, picture quality, clear view of monster skills in fights, battery life) and current problems (crashes, stutter, input lag), reads the player's own settings file, proposes changes with reasons, and - only after the player agrees and with the game closed - applies them with a timestamped backup and a one-command restore. Only well-understood settings that already exist in the file are changed; everything else is advice for the in-game menu. Use for PoE2 FPS, lag, stutter, crashes, best settings, or a laptop running hot. |
-| `poe2-item-check` | PoB | Path of Exile 2 (PoE2) item check with the player. Reads an item the player copied in game (Ctrl+C, or Ctrl+Alt+C with tiers), swaps it into their build in Path of Building and shows what it changes (DPS, EHP, max hit, resistances, attributes, Spirit, mods lost), rates every mod by tier on that base, counts open affix slots, and - in the full edition - finds the mods that carry its value, writes a trade search the player opens, and turns comparable listings the player copies back into an asking price and a keep, sell or salvage call. Use for is this item good, is it an upgrade, what tier is this mod, what is this worth, or how much to sell it for. |
+| `poe2-item-check` | PoB | Path of Exile 2 (PoE2) item check with the player. Reads an item the player copied in game (Ctrl+C, or Ctrl+Alt+C with tiers), swaps it into their build in Path of Building and shows what it changes (DPS, EHP, max hit, resistances, attributes, Spirit, mods lost), rates every mod by tier on that base and counts open affix slots. Use for is this item good, is it an upgrade, what tier is this mod, or how many affixes are open. |
 | `poe2-loot-filter` | - | Path of Exile 2 (PoE2) loot filter help with the player. Builds a filter on NeverSink's PoE2 filter (MIT) with a personal layer on top (highlight item-level 82+ bases the build uses, show chosen items, hide unused weapon classes), validates any .filter file line by line, and explains why a pasted item is shown or hidden and with what style. Use for loot filter setup, which strictness to pick, filter errors, or questions like why an item is hidden or not highlighted. |
 | `poe2-map-mods` | PoB | Path of Exile 2 (PoE2) waystone mods against the player's own build, done with the player. Rates every waystone mod for this build (Path of Building calculation where PoB can model it - max resistances, penetration, monster crit and resistances, extra damage, monster damage and life - and labelled experience rules for the rest, adjusted to the build), shows each mod's reward, writes the in-game waystone search regex (English or Chinese, checked so it catches every roll of the avoided mods and nothing else), ranks the player's waystones, and finds the richest mod set the build can carry - or how much tougher the build must get for a riskier one. Use for which map mods to avoid, waystone regex, which waystones to run, juicing maps, or why maps feel deadly. |
 | `poe2-meta-builds` | PoB | Path of Exile 2 (PoE2) meta build analysis with the player. Reads what poe.ninja shows for a class and skill, loads 10-20 real characters into the Path of Building engine, and reports what the archetype has in common (keystones, notables, support gems, uniques and bases per slot, DPS / EHP / max hit / mana / movement speed spread). Can compare the player's own build against it. Use when the player asks what is popular or strong, which build to play, what top players of a build use, or how their build differs from others. |
@@ -28,7 +28,7 @@ The others need only Python 3.9+.
 ## Install
 
 ```bash
-unzip poe2-skills-lite-2026.12.12.zip && cd poe2-skills-lite-2026.12.12
+unzip poe2-skills-lite-2026.12.18.zip && cd poe2-skills-lite-2026.12.18
 python3 install.py              # every agent found: ~/.claude/skills, ~/.workbuddy/skills, ~/.agents/skills
 python3 install.py --dry-run    # see first what it would change
 ```
@@ -47,7 +47,7 @@ brew install luajit uv            # Linux: luajit libluajit-5.1-dev, and uv from
 # 2. Path of Building (PoE2) source; a sparse checkout without images is enough
 git clone --filter=blob:none --no-checkout --depth 1 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git ~/dev/PathOfBuilding-PoE2
 cd ~/dev/PathOfBuilding-PoE2 && git sparse-checkout init --no-cone
-printf '%s\n' '/src/' '/runtime/lua/' '!*.png' '!*.dds' '!*.zst' '!*.jpg' '!*.webp' '!*.dll' > .git/info/sparse-checkout && git checkout dev
+printf '%s\n' '/src/' '/runtime/lua/' '!*.png' '!*.dds' '!*.zst' '!*.jpg' '!*.webp' '!*.dll' > .git/info/sparse-checkout && git fetch --depth 1 origin 3a815eba6c5cf38433e148e19cd2fc90b2a5112b && git checkout --detach 3a815eba6c5cf38433e148e19cd2fc90b2a5112b
 
 # 3. lua-utf8 native module
 git clone --depth 1 https://github.com/starwing/luautf8.git ~/dev/third_party/luautf8
@@ -63,9 +63,8 @@ Other locations: set `POB_MCP_DIR` and `POB_MCP_SOURCE_DIR`. Tested on macOS (Ap
 
 ## Game version
 
-PoE2 1.0 launched on 2026-12-11 (PST). Calculations use Path of Building's PoE2 1.0 data (passive tree, gems, items; PoB dev
-2026-12-11) and loot filter names follow NeverSink's 1.0.0 filter. A build saved before 1.0 keeps its old passive tree in PoB until
-it is converted; the skills point this out. The Atlas tree is the 1.0 tree (poe2db) and the waystone mod table was checked against
+PoE2 1.0 launched on 2026-12-11 (PST). Calculations use Path of Building's PoE2 1.0 data (passive tree, gems, items; PoB 3a815eb) and loot filter names follow NeverSink's 1.0.0 filter. A build saved before 1.0 keeps its old passive tree in PoB until
+it is converted. Reimport and verify before running calculations. The Atlas tree is the 1.0 tree (poe2db) and the waystone mod table was checked against
 1.0 (no changes in 1.0).
 
 ## Memory

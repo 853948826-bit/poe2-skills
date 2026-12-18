@@ -47,10 +47,10 @@ def worse(st, base):
 
 
 async def run(a):
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     src = P.normalize_source(a.build)
     focus = {k: float(w or 1) for k, _, w in (f.partition(":") for f in a.focus)}
-    key = hashlib.sha256(json.dumps([src[:20000], a.boss, focus, a.max_swaps, a.radius, a.lang, "v2"]).encode()).hexdigest()
+    key = P.cache_key(a, src)
     if kb and not a.no_cache and (hit := kb.cache_get(key)):
         return {**hit, "cache": "hit"}, key, hit.get("build_id")
     pool = P.Pool(a.workers)
@@ -147,6 +147,12 @@ async def run(a):
         ws_clear = await ws_now(b0)
         await b0.restore(state)
         ws_boss = await ws_now(b0)
+        actual = await b0.call("get_tree_state")
+        other_key = "weaponSet1Nodes" if ws_set == 2 else "weaponSet2Nodes"
+        main = lambda t: set(t["allocatedNodes"]) - set(t["weaponSetNodes"])
+        if (ws_clear != ws0 or len(ws_boss) > budget or main(actual) != main(tree)
+                or set(actual[other_key]) != set(tree[other_key]) or actual["activeWeaponSet"] != ws_set):
+            raise P.PobCalcError("双配置复核发现非目标节点变化，已停止导出")
         # clearing with the boss allocation: same tree, the player's own enemy settings
         await b0.restore(clear_state)
         for i in sorted(ws_clear - ws_boss, reverse=True):
@@ -155,6 +161,8 @@ async def run(a):
         for i in sorted(ws_boss - ws_clear):
             if i not in await ws_now(b0):
                 await b0.call("alloc_node", {"id": i, "weaponSet": ws_set})
+        if await ws_now(b0) != ws_boss:
+            raise P.PobCalcError("清图复算时配置不一致，已停止导出")
         clear1 = (await b0.call("get_stats", {"fields": FIELDS}))["stats"]
         pct = lambda f, s, b: round((f(s) / f(b) - 1) * 100, 2) if f(b) else None
         report = {"build_id": build_id, "boss_setting": a.boss, "saved_enemy_setting": saved, "weapon_set": ws_set, "weapon_set_points": budget, "focus": focus,
@@ -255,4 +263,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

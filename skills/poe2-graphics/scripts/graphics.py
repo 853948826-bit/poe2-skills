@@ -9,7 +9,7 @@ restore --config FILE [--backup PATH] --yes      put a backup back
 Only keys already in the player's file are changed, and only when the current value has a recognised format; nothing is added.
 Settings whose values are not well understood get in-menu advice instead. Line endings, encoding, order and comments are kept.
 """
-import argparse, json, os, platform, re, shutil, subprocess, sys, time
+import argparse, hashlib, tempfile, json, os, platform, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 LANG = "en"
@@ -34,7 +34,21 @@ def read_ini(path):
         elif "=" in s and not s.startswith((";", "#")):
             k, _, v = l.partition("=")
             entries.append({"line": i, "section": section, "key": k.strip(), "value": v.strip()})
-    return {"bom": bom, "nl": nl, "lines": lines, "entries": entries}
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "bom": bom, "nl": nl, "lines": lines, "entries": entries}
+
+
+def atomic_write(path, data):
+    dest = Path(path)
+    if dest.is_symlink():
+        sys.exit("拒绝写入符号链接")
+    with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as f:
+        temp = Path(f.name)
+        f.write(data)
+    try:
+        shutil.copymode(dest, temp)
+        os.replace(temp, dest)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def write_ini(path, ini, changes):
@@ -45,7 +59,7 @@ def write_ini(path, ini, changes):
             k, _, _ = lines[e["line"]].partition("=")
             lines[e["line"]] = f"{k}={c}"
     data = ini["nl"].join(lines).encode("utf-8")
-    Path(path).write_bytes((b"\xef\xbb\xbf" if ini["bom"] else b"") + data)
+    atomic_write(path, (b"\xef\xbb\xbf" if ini["bom"] else b"") + data)
 
 
 # ---------------------------------------------------------------- settings this tool understands
@@ -76,6 +90,8 @@ MENU_ONLY = [r"shadow", r"texture", r"light", r"bloom", r"water", r"particle", r
 def recognise(entries):
     out = {}
     for e in entries:
+        if e["section"].upper() not in ("DISPLAY","GRAPHICS"):
+            continue
         for concept, pat, kind, why in KNOWN:
             if re.fullmatch(pat, e["key"], re.I) and kind_of(e["value"]) == kind:
                 if concept == "upscale" and e["value"] not in UPSCALE:
@@ -135,7 +151,7 @@ def propose(a, ini):
               "quality": L("raise texture quality as far as your VRAM allows, then shadows", "在显存允许的范围内先提高贴图质量，再提高阴影"),
               "clarity": L("lower bloom and particle density so monster skills stay readable", "降低泛光和粒子密度，让怪物技能更容易看清"),
               "battery": L("lower everything one step and cap at 60 fps", "所有画质降一档并限制 60 帧")}[goal]
-    return {"goal": goal, "problems": sorted(probs), "recognised": {c: f"[{e['section']}] {e['key']}={e['value']}" for c, e in rec.items()},
+    return {"config_sha256": ini["sha256"], "refresh": a.refresh, "weak_gpu": a.weak_gpu, "goal": goal, "problems": sorted(probs), "recognised": {c: f"[{e['section']}] {e['key']}={e['value']}" for c, e in rec.items()},
             "changes": ch, "menu_only_keys": menu, "menu_advice": advice,
             "note": L("values follow community experience for game 0.5.x; check again after 1.0 (2026-12-11)",
                       "数值依据 0.5.x 版本的玩家经验；1.0（2026-12-11）上线后需复核")}
@@ -176,6 +192,8 @@ def check_closed(a):
 
 def backup(path):
     b = Path(str(path) + time.strftime(".backup-%Y%m%d-%H%M%S"))
+    if b.exists():
+        b = Path(str(b) + f"-{time.time_ns()}")
     shutil.copy2(path, b)
     return b
 
@@ -239,9 +257,22 @@ def main():
             check_closed(a)
             if not a.yes:
                 sys.exit(L("show the player the changes and pass --yes only after they agree", "先把改动给玩家看，玩家同意后再加 --yes"))
+            if plan.get("config_sha256") != ini["sha256"]:
+                sys.exit("配置已变化，请重新生成方案")
+            hz = plan.get("refresh")
+            if hz is not None and (type(hz) is not int or not 1 <= hz <= 1000):
+                sys.exit("刷新率无效")
+            if plan.get("goal") not in ("fps","battery","quality","clarity"):
+                sys.exit("未知画面目标")
+            approved = propose(argparse.Namespace(goal=plan["goal"], problems=plan.get("problems"),
+                                                 refresh=hz, weak_gpu=plan.get("weak_gpu")), ini)
+            def values(data):
+                return [(c["section"],c["key"],c["from"],c["to"]) for c in data["changes"]]
+            if values(approved) != values(plan):
+                sys.exit("配置项或目标值未通过复核，请重新生成方案")
             current = {(e["section"], e["key"]): e["value"] for e in ini["entries"]}
             stale = [c for c in plan["changes"] if current.get((c["section"], c["key"])) != c["from"]]
-            if stale:
+            if stale or len(current) != len(ini["entries"]):
                 sys.exit(L("the file changed since the plan was made: plan again", "生成方案后文件已变化：请重新生成方案"))
             b = backup(a.config)
             write_ini(a.config, ini, {(c["section"], c["key"]): c["to"] for c in plan["changes"]})
@@ -256,7 +287,10 @@ def main():
             b = Path(a.backup) if a.backup else max(Path(a.config).parent.glob(Path(a.config).name + ".backup-*"), default=None)
             if not b or not b.is_file():
                 sys.exit(L("no backup found", "没有找到备份"))
-            shutil.copy2(b, a.config)
+            content = b.read_bytes()
+            atomic_write(a.config, content)
+            if Path(a.config).read_bytes() != content:
+                sys.exit("恢复校验失败")
             r = {"restored_from": str(b)}
     if a.out:
         Path(a.out).write_text(json.dumps(r, ensure_ascii=False, indent=1))

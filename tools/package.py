@@ -71,14 +71,15 @@ def stage(edition, version, out):
     shutil.copy2(ROOT / "tools/install.py", out / "install.py")
     shutil.copy2(ROOT / "LICENSE", out / "LICENSE")
     shutil.copytree(ROOT / "tools/pob-mcp", out / "pob-mcp", ignore=SKIP)
-    (out / "VERSION").write_text(f"{version} ({edition}); game data: PoE2 1.0 (Path of Building dev 2026-12-11, NeverSink 1.0, Atlas tree and waystone mods checked 2026-12-12)\n")
-    rows = [(n, *frontmatter(ROOT / "skills" / n / "SKILL.md")) for n in names]
+    (out / "VERSION").write_text(f"{version} ({edition}); game data: PoE2 1.0 (Path of Building 3a815eb, NeverSink 1.0, Atlas tree and waystone mods checked 2026-12-12)\n")
+    rows = [(n, *frontmatter(out / "skills" / n / "SKILL.md")) for n in names]
     need = lambda n: "PoB" if n in NEEDS_POB else "PoB data" if n in POB_DATA_ONLY else "-"
     (out / "README.md").write_text(readme_en(edition, version, rows, need), encoding="utf-8")
     (out / "README.zh-CN.md").write_text(readme_zh(edition, version, rows, need), encoding="utf-8")
     guide = (ROOT / "docs/使用说明.md").read_text(encoding="utf-8")  # player guide; market parts are full-only
     guide = (re.sub(r"\n?<!-- full-only -->.*?<!-- /full-only -->", "", guide, flags=re.S) if edition == "lite"
              else re.sub(r"<!-- /?full-only -->\n?", "", guide))
+    guide = guide.replace("本包提供多个技能", f"本包提供 {len(names)} 个技能")
     (out / "使用说明.md").write_text(guide.replace("poe2-skills-<版本>", f"poe2-skills-{edition}-{version}"), encoding="utf-8")
     shutil.copy2(ROOT / "docs/AI安装指引.md", out / "AI安装指引.md")  # handed to the player's agent to do the install
     man = json.loads((ROOT / "tools/refresh/manifest.json").read_text()) if (ROOT / "tools/refresh/manifest.json").exists() else {}
@@ -86,6 +87,9 @@ def stage(edition, version, out):
                    for k, v in man.items() if any(k.startswith(f"skills/{n}/") for n in names)
                    or (k.startswith("shared/") and any(out.rglob(Path(k).name))))  # shared data travels with the skills that use it
     (out / "NOTICE.md").write_text(NOTICE + ("\n- **Bundled game data and where it came from:**" + data + "\n" if data else ""), encoding="utf-8")
+    manifest = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in sorted((out/"skills").rglob("*")) if p.is_file()}
+    (out/"skills.sha256.json").write_text(json.dumps(manifest, indent=2, sort_keys=True)+"\n")
     return names
 
 
@@ -96,7 +100,7 @@ brew install luajit uv            # Linux: luajit libluajit-5.1-dev, and uv from
 # 2. Path of Building (PoE2) source; a sparse checkout without images is enough
 git clone --filter=blob:none --no-checkout --depth 1 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git ~/dev/PathOfBuilding-PoE2
 cd ~/dev/PathOfBuilding-PoE2 && git sparse-checkout init --no-cone
-printf '%s\\n' '/src/' '/runtime/lua/' '!*.png' '!*.dds' '!*.zst' '!*.jpg' '!*.webp' '!*.dll' > .git/info/sparse-checkout && git checkout dev
+printf '%s\\n' '/src/' '/runtime/lua/' '!*.png' '!*.dds' '!*.zst' '!*.jpg' '!*.webp' '!*.dll' > .git/info/sparse-checkout && git fetch --depth 1 origin 3a815eba6c5cf38433e148e19cd2fc90b2a5112b && git checkout --detach 3a815eba6c5cf38433e148e19cd2fc90b2a5112b
 
 # 3. lua-utf8 native module
 git clone --depth 1 https://github.com/starwing/luautf8.git ~/dev/third_party/luautf8
@@ -149,9 +153,8 @@ Then ask your agent in plain words, for example "my build keeps getting one-shot
 
 ## Game version
 
-PoE2 1.0 launched on 2026-12-11 (PST). Calculations use Path of Building's PoE2 1.0 data (passive tree, gems, items; PoB dev
-2026-12-11) and loot filter names follow NeverSink's 1.0.0 filter. A build saved before 1.0 keeps its old passive tree in PoB until
-it is converted; the skills point this out. The Atlas tree is the 1.0 tree (poe2db) and the waystone mod table was checked against
+PoE2 1.0 launched on 2026-12-11 (PST). Calculations use Path of Building's PoE2 1.0 data (passive tree, gems, items; PoB 3a815eb) and loot filter names follow NeverSink's 1.0.0 filter. A build saved before 1.0 keeps its old passive tree in PoB until
+it is converted. Reimport and verify before running calculations. The Atlas tree is the 1.0 tree (poe2db) and the waystone mod table was checked against
 1.0 (no changes in 1.0).
 
 ## Memory
@@ -202,8 +205,8 @@ python3 install.py --dry-run    # 先看会改什么
 
 ## 游戏版本
 
-PoE2 1.0 于北京时间 2026-12-12 凌晨上线。计算用 Path of Building 的 PoE2 1.0 数据（天赋树、宝石、物品；PoB 2026-12-11 开发版），
-过滤器类别和基底名按 NeverSink 1.0.0 版。1.0 之前保存的构筑在 PoB 里仍是旧天赋树，助手会提醒转换或重新导入角色。
+PoE2 1.0 于北京时间 2026-12-12 凌晨上线。计算用 Path of Building 的 PoE2 1.0 数据（天赋树、宝石、物品；PoB 3a815eb），
+过滤器类别和基底名按 NeverSink 1.0.0 版。1.0 之前保存的构筑在 PoB 里仍是旧天赋树，专项会暂停计算，请先转换、核对并重新导出。
 异界天赋树已是 1.0 的新树（poe2db），地图石词缀表已按 1.0 核对（1.0 没有改动）。
 
 ## 记忆
@@ -261,7 +264,10 @@ def main():
     subprocess.run(["bash", str(ROOT / "tools/sync_skills.sh"), "--check"], check=True, capture_output=True)
     dist = ROOT / "dist"; dist.mkdir(exist_ok=True)
     sums = []
-    for edition in ("lite", "full"):
+    market = {name for name in MARKET if (ROOT / "skills" / name / "SKILL.md").is_file()}
+    if market and market != set(MARKET):
+        sys.exit("Incomplete Full source tree")
+    for edition in (("lite", "full") if market else ("lite",)):
         tmp = Path(tempfile.mkdtemp()); out = tmp / f"poe2-skills-{edition}-{v}"; out.mkdir()
         names = stage(edition, v, out)
         bad = check(out, edition)

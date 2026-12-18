@@ -69,9 +69,9 @@ async def apply_swap(b, gi, remove_index, add_gem_id):
 
 
 async def run(a):
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     src = P.normalize_source(a.build)
-    key = hashlib.sha256(json.dumps([src[:20000], a.groups, a.focus, a.max_swaps, a.min_gain, a.lang]).encode()).hexdigest()
+    key = P.cache_key(a, src)
     if kb and not a.no_cache and (hit := kb.cache_get(key)):
         return {**hit, "cache": "hit"}, key, hit.get("build_id")
     meta, w = gem_meta(), WEIGHTS[a.focus]
@@ -302,4 +302,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

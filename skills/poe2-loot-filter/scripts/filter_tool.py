@@ -140,7 +140,8 @@ def validate(text, names=None):
 # ---------------------------------------------------------------- item matching
 def parse_item(text):
     """In-game Ctrl+C item text -> dict of filter-relevant properties (None = unknown)."""
-    lines = [l.strip() for l in text.strip().splitlines()]
+    from poe2item import normalize_copy, magic_base
+    lines = [l.strip() for l in normalize_copy(text).strip().splitlines()]
     # flags the game prints when true; absent from the text means False
     it = {"Class": None, "Rarity": "Normal", "BaseType": None, "ItemLevel": None, "Quality": 0, "StackSize": 1, "Corrupted": False,
           "TwiceCorrupted": False, "Identified": True, "Mirrored": False, "AnyEnchantment": False, "FracturedItem": False,
@@ -160,7 +161,7 @@ def parse_item(text):
     if head:
         it["BaseType"] = head[-1] if it["Rarity"] in ("Rare", "Unique") or len(head) == 1 else head[-1]
         if it["Rarity"] == "Magic":  # magic names wrap the base in affixes; match base names later by substring
-            it["MagicName"] = head[-1]
+            it["BaseType"] = magic_base(head[-1], known_names()["bases"])
     for l in lines:
         if m := re.match(r"Item Level: (\d+)", l): it["ItemLevel"] = int(m.group(1))
         elif m := re.match(r"Quality: \+?(\d+)", l): it["Quality"] = int(m.group(1))
@@ -184,7 +185,7 @@ def _cmp(a, op, b):
 def cond_match(it, kw, op, vals):
     """True / False, or None when the item text does not tell."""
     if kw in ("Class", "BaseType"):
-        v = it.get(kw) if kw == "Class" else (it.get("MagicName") or it.get("BaseType"))
+        v = it.get(kw)
         if v is None:
             return None
         hit = any((v == x) if op == "==" else (x in v) for x in vals)
@@ -227,9 +228,9 @@ def explain(text, item, area_level=None):
             style[kw] = " ".join(args)
         chain.append({"line": b["line"], "kind": b["kind"], "continue": b["cont"]})
         if not b["cont"]:
-            return {"item": it, "decided_by_line": b["line"], "visible": b["kind"] != "Hide", "style": style, "chain": chain,
+            return {"item": it, "decided_by_line": b["line"], "visible": None if maybe else b["kind"] != "Hide", "style": style, "chain": chain,
                     "uncertain_earlier_blocks": maybe[:5]}
-    return {"item": it, "decided_by_line": None, "visible": True, "style": style, "chain": chain, "uncertain_earlier_blocks": maybe[:5],
+    return {"item": it, "decided_by_line": None, "visible": None if maybe else True, "style": style, "chain": chain, "uncertain_earlier_blocks": maybe[:5],
             "note": "no block matched: the game shows the item with default style"}
 
 
@@ -316,7 +317,16 @@ def build(a):
     out = "\n".join(head + blocks) + "\n" + base
     errs, warns = validate(out)
     overlay_errs, overlay_warns = validate("\n".join(blocks))
-    Path(a.out).expanduser().write_text(out, encoding="utf-8")
+    if errs or overlay_errs:
+        sys.exit(f"过滤器校验失败，未写入 {str((overlay_errs or errs)[:3])}")
+    target = Path(a.out).expanduser()
+    if target.suffix.lower() != ".filter":
+        sys.exit("请使用新的 .filter 文件名")
+    try:
+        with target.open("x", encoding="utf-8") as f:
+            f.write(out)
+    except FileExistsError:
+        sys.exit("目标文件已存在，请另选新的 .filter 文件名")
     return {"out": str(Path(a.out).expanduser()), "overlay_blocks": len(blocks), "overlay_errors": overlay_errs,
             "overlay_warnings": overlay_warns, "total_errors": len(errs), "total_warnings": len(warns)}
 
@@ -339,7 +349,10 @@ def main():
         print(json.dumps({"errors": len(errs), "warnings": len(warns), "first_errors": errs[:20], "first_warnings": warns[:20]}, ensure_ascii=False, indent=1))
         sys.exit(1 if errs else 0)
     if a.cmd == "test":
-        r = explain(Path(a.file).expanduser().read_text(encoding="utf-8-sig"), Path(a.item).expanduser().read_text(encoding="utf-8"), a.area_level)
+        try:
+            r = explain(Path(a.file).expanduser().read_text(encoding="utf-8-sig"), Path(a.item).expanduser().read_text(encoding="utf-8"), a.area_level)
+        except ValueError as e:
+            sys.exit(str(e))
         print(json.dumps(r, ensure_ascii=False, indent=1))
     if a.cmd == "build":
         print(json.dumps(build(a), ensure_ascii=False, indent=1))

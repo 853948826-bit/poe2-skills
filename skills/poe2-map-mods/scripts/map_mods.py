@@ -6,6 +6,9 @@ regex  --assess A.json [--avoid-tier high] [--avoid TEXT..] [--allow TEXT..] [--
        [--lang en|zh] [--samples waystones.txt]                       in-game search regex (<= 250 chars), checked against all mod text
 rank   --build X --waystones W.txt [--style ...]                     the player's waystones, combined in PoB, ranked by reward vs risk
 combo  --assess A.json [--max-mods 6] [--risk-cap 15] [--style ...]  best mod set within a max-hit loss cap, and the build gap for riskier sets
+sustain --rage N --loss-per-rage PCT --regen-pct PCT [--less-recovery PCT] [--map-effect PCT] [--cost-pct PCT]
+       life budget per second while Berserk drains, no hits or kills. Percent of maximum Life, not a PoB result.
+--avoid-recovery marks reduced Life/ES recovery as deadly in assess/rank, or excludes it in regex without needing PoB.
 Danger comes from three sources, labelled: [PoB-calculated] (map mod injected into PoB: max resistances, penetration, monster crit,
 monster resistances), [PoB-derived] (formula on PoB outputs: extra damage as another type, increased monster damage, monster life,
 less crit damage taken), [Experience-based] (speed, projectiles, ground effects, curses, ...; build-aware where PoB data helps).
@@ -133,7 +136,29 @@ EXPERIENCE = [  # (text, base tier, reason, build check -> raised tier)
 RANK = {"low": 0, "medium": 1, "high": 2, "deadly": 3}
 
 
-def experience(text, st):
+RECOVERY = "less Recovery Rate of Life and Energy Shield"
+
+
+def sustain(a):
+    """Percentages of maximum Life per second. No rounding of the input mod or client simulation."""
+    vals = (a.rage, a.loss_per_rage, a.regen_pct, a.less_recovery, a.map_effect, a.cost_pct)
+    if not all(math.isfinite(v) and 0 <= v <= 100000 for v in vals) or a.less_recovery > 100:
+        raise SystemExit("Use non-negative finite values and 0-100 for --less-recovery")
+    less = min(100, a.less_recovery * (1 + a.map_effect / 100))
+    factor = 1 - less / 100
+    drain = a.rage * a.loss_per_rage
+    expense = drain + a.cost_pct
+    net = a.regen_pct * factor - expense
+    return {"unit": "% max life/s", "less_pct": round(less, 5), "rage_drain": round(drain, 5),
+            "regen_after": round(a.regen_pct * factor, 5), "cost": a.cost_pct, "net": round(net, 5),
+            "break_even_regen_before": round(expense / factor, 5) if factor else (None if expense else 0),
+            "note": L("Model only. No incoming hits, leech, kills or flasks. Apply map effect once.",
+                      "仅估算盛怒扣血期，无受击、偷取、击杀或药剂。已知最终总降时不要再加地图效果。")}
+
+
+def experience(text, st, avoid_recovery=False):
+    if avoid_recovery and RECOVERY.lower() in text.lower():
+        return "deadly", L("excluded by player: less recovery", "玩家指定避开生命和能量护盾总回复速度总降")
     for key, tier, why, chk in EXPERIENCE:
         if key.lower() in text.lower():
             if chk:
@@ -288,7 +313,7 @@ def reward_score(rew, style):
 
 
 async def run_assess(a):
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     table, meta = load_table()
     pool = P.Pool(a.workers)
     try:
@@ -317,7 +342,7 @@ async def run_assess(a):
             tier = tier_of(max(r["max_hit_loss_pct"], r["ehp_loss_pct"]))
             notes = []
             for e in exp:
-                t, why = experience(e["text"], base)
+                t, why = experience(e["text"], base, a.avoid_recovery)
                 notes.append(why)
                 tier = max(tier, t, key=RANK.get)
             if mod["harder"].get("effectiveness"):
@@ -335,7 +360,7 @@ async def run_assess(a):
                     await pick_main_skill(b, a.main_skill)
             loaded.add(id(b))
             return await job(b, mod)
-        rows = [r for r in await pool.map(table, job2) if "error" not in r]
+        rows = [r for r in await pool.map_strict(table, job2) if "error" not in r]
     finally:
         await pool.close()
     groups = {}
@@ -431,7 +456,7 @@ PROPS = {"rarity": "item rarity", "pack": "monster pack size", "drop": "waystone
 
 def run_regex(a):
     table, _ = load_table()
-    rep = json.loads(Path(a.assess).read_text())
+    rep = json.loads(Path(a.assess).read_text()) if a.assess else {"families": []}
     sample_text = Path(a.samples).read_text(encoding="utf-8") if a.samples else ""
     zh = a.lang == "zh"
     fam_tier = {f["group"]: f["tier"] for f in rep["families"]}
@@ -441,12 +466,22 @@ def run_regex(a):
         avoid |= {m["group"] for m in table if t.lower() in " ".join(m["danger"] + m["zh"]).lower()}
     for t in a.allow or []:
         avoid -= {m["group"] for m in table if t.lower() in " ".join(m["danger"] + m["zh"]).lower()}
+    if a.avoid_recovery:
+        banned = {m["group"] for m in table if RECOVERY in m["group"]}
+        if not banned:
+            sys.exit("Recovery modifier missing from table")
+        avoid |= banned
     tgt_lines = [l for m in table if m["group"] in avoid for l in text_of(m)]
     oth_lines = [l for m in table for l in (m["zh"] if zh else m["lines"]) if l not in tgt_lines]
     sample_lines = [l.strip() for l in sample_text.splitlines() if l.strip() and not l.startswith("#")]
     targets = sorted({template(l) for l in tgt_lines})
     others = sorted({template(l) for l in oth_lines + sample_lines} - set(targets))  # sample lines of avoided families count as targets
-    keys = shortest_keys(targets, others) if targets else []
+    # Preserve a recognisable phrase even when a shorter substring fits the current table.
+    recovery = "生命和能量护盾" if zh else RECOVERY.lower()
+    keys = [recovery] if any(recovery in t for t in targets) else []
+    pending = [t for t in targets if recovery not in t]
+    if pending:
+        keys += shortest_keys(pending, others)
     groups = ['"!' + "|".join(keys) + '"'] if keys else []
     for k, label in PROPS.items():
         v = getattr(a, "min_" + k)
@@ -496,8 +531,13 @@ def parse_waystones(text):
 
 
 async def run_rank(a):
-    from pob_mcp.importers import load_build
-    ws = parse_waystones(Path(a.waystones).read_text(encoding="utf-8"))
+    from poe2pob import load_build
+    text = Path(a.waystones).read_text(encoding="utf-8")
+    if "引路石" in text:
+        sys.exit("rank needs English waystones. For Chinese use regex --avoid-recovery --lang zh --samples FILE")
+    ws = parse_waystones(text)
+    if not ws:
+        sys.exit("No English waystones found")
     pool = P.Pool(1)
     try:
         b = pool.ws[0]
@@ -511,7 +551,7 @@ async def run_rank(a):
         for w in ws:
             effs = [e for e in effects(w["lines"]) if e["kind"] != "experience" or any(k.lower() in e["text"].lower() for k, *_ in EXPERIENCE)]
             r = await measure(b, state, a.area_level, effs, base, scen["boss"])
-            exp = [experience(e["text"], base) for e in effs if e["kind"] == "experience"]
+            exp = [experience(e["text"], base, a.avoid_recovery) for e in effs if e["kind"] == "experience"]
             tier = max([tier_of(max(r["max_hit_loss_pct"], r["ehp_loss_pct"]))] + [t for t, _ in exp], key=RANK.get)
             sc = reward_score(w["reward"], a.style)
             res.append({"name": w["name"], **r, "tier": tier, "experience": [why for _, why in exp], "reward": w["reward"], "reward_score": sc,
@@ -562,6 +602,11 @@ def run_combo(a):
 # ---------------------------------------------------------------- output
 def brief(cmd, r):
     out = []
+    if cmd == "sustain":
+        return (L("Net life/s ", "每秒净生命 ") + f"{r['net']:+g}% | "
+                + L("required pre-map regen ", "图外打平所需秒回 ") +
+                (str(r["break_even_regen_before"])+"%" if r["break_even_regen_before"] is not None else L("impossible", "无法靠持续再生打平"))
+                + "\n" + r["note"])
     if cmd == "assess":
         b = r["baseline"]
         sc = r["scenario"]
@@ -607,7 +652,7 @@ def brief(cmd, r):
 def main():
     global LANG
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("cmd", choices=["assess", "regex", "rank", "combo"])
+    p.add_argument("cmd", choices=["assess", "regex", "rank", "combo", "sustain"])
     p.add_argument("--build"); p.add_argument("--main-skill", help="the player's main damage skill: name or group:active")
     p.add_argument("--area-level", type=int, default=80); p.add_argument("--style", default="speed", choices=list(STYLES))
     p.add_argument("--assess"); p.add_argument("--avoid-tier", default="high", choices=list(RANK)); p.add_argument("--avoid", nargs="*"); p.add_argument("--allow", nargs="*")
@@ -617,15 +662,38 @@ def main():
     p.add_argument("--max-tier", default="medium", choices=["low", "medium", "high"], help="combo: highest danger tier allowed in the safe set")
     p.add_argument("--workers", type=int, default=6); p.add_argument("--lang", default="en", choices=["en", "zh"])
     p.add_argument("--brief", action="store_true"); p.add_argument("--no-cache", action="store_true"); p.add_argument("--out")
+    p.add_argument("--avoid-recovery", action="store_true")
+    p.add_argument("--rage", type=int)
+    p.add_argument("--loss-per-rage", type=float)
+    p.add_argument("--regen-pct", type=float)
+    p.add_argument("--less-recovery", type=float, default=0)
+    p.add_argument("--map-effect", type=float, default=0)
+    p.add_argument("--cost-pct", type=float, default=0)
     a = p.parse_args()
     LANG = a.lang
-    need = {"assess": ["build"], "rank": ["build", "waystones"], "regex": ["assess"], "combo": ["assess"]}[a.cmd]
+    if a.cmd == "sustain":
+        if any(v is None for v in (a.rage, a.loss_per_rage, a.regen_pct)):
+            p.error("sustain needs --rage, --loss-per-rage and --regen-pct")
+        if a.avoid_recovery:
+            p.error("Use --avoid-recovery with assess, rank or regex")
+        r = sustain(a)
+        text = json.dumps(r, ensure_ascii=False, indent=1)
+        if a.out:
+            P.user_path(a.out).write_text(text, encoding="utf-8")
+        print(brief(a.cmd, r) if a.brief else text)
+        return
+    if any(x is not None for x in (a.rage, a.loss_per_rage, a.regen_pct)) or a.less_recovery or a.map_effect or a.cost_pct:
+        p.error("Life budget options require sustain")
+    if a.cmd == "combo" and a.avoid_recovery:
+        p.error("Use assess --avoid-recovery before combo")
+    need = {"assess": ["build"], "rank": ["build", "waystones"],
+            "regex": [] if a.avoid_recovery else ["assess"], "combo": ["assess"]}[a.cmd]
     if any(not getattr(a, n) for n in need):
         sys.exit(f"{a.cmd} needs --" + " --".join(need))
     t0 = time.time()
     if a.cmd in ("assess", "rank"):
-        key = hashlib.sha256(json.dumps([a.cmd, P.normalize_source(a.build)[:20000], a.area_level, a.style, a.main_skill,
-                                         Path(a.waystones).read_text() if a.waystones else "", DATA.stat().st_mtime]).encode()).hexdigest()
+        a.build = P.normalize_source(a.build)
+        key = P.cache_key(a, a.build, P.user_path(a.waystones).read_text() if a.waystones else "")
         hit = kb.cache_get(key) if kb and not a.no_cache else None
         r = {**hit, "cache": "hit"} if hit else asyncio.run(run_assess(a) if a.cmd == "assess" else run_rank(a))
         if kb and not hit:
@@ -643,4 +711,8 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:2] and sys.argv[1] in ("assess", "rank"):
         P.ensure_runtime(__file__)
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

@@ -5,6 +5,11 @@ description: Path of Exile 2 (PoE2) campaign and leveling guide tailored to the 
 
 # PoE2 campaign guide (human in the loop)
 
+Use --area-level for the current zone, --level-now for the character and --act-now for the chapter. Pass confirmed quest names with --completed. Earlier rewards are a checklist to verify with the player. An unknown zone has no current resistance estimate.
+
+For PoB calculations use the pinned 1.0 engine and bundled bridge patch. If the script rejects an old tree, missing points, a third weapon set or a mismatched group, stop. Ask the player to verify and re-export in PoB. Never edit the version label or use a previous result to bypass the check.
+
+
 ## Rules
 
 1. **Ask first**, in one message: the target build (PoB code, link or file; for a planned build, the guide's PoB), class, first campaign or a speed run, trade or SSF, and where they are now (level and act).

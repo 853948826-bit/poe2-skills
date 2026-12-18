@@ -5,6 +5,9 @@ description: Path of Exile 2 (PoE2) Atlas passive tree planning with the player.
 
 # PoE2 Atlas tree (human in the loop)
 
+Use --points for the current total budget. Give all desired milestones with --stages in a single run. Future stages share that route. Confirm unknown names and separate mechanic pools before spending. A rejected path needs a new point count or a corrected list.
+
+
 ## Rules
 
 1. **Ask first**, in one message: how many Atlas points they have now (and which notables are already taken, by name); how they map (speed clearing, bossing, map sustain); which league mechanics they enjoy or avoid; trade or SSF (what they will sell decides which mechanics pay).

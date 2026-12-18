@@ -103,7 +103,7 @@ def score(st, base, focus):
 
 
 async def run_plan(a):
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     quests = quest_rewards()
     gems = gem_table()
     pool = P.Pool(a.workers)
@@ -137,7 +137,7 @@ async def run_plan(a):
             st = (await b.call("get_stats", {"fields": FIELDS}))["stats"]
             return {"quest": q["quest"], "option": opt, "score": score(st, base, a.focus)}
         jobs = [(q, o) for q in quests if q["raw_options"] for o in q["raw_options"]]
-        tried = [r for r in await pool.map(jobs, try_option) if "error" not in r]
+        tried = [r for r in await pool.map_strict(jobs, try_option) if "error" not in r]
 
         # ascendancy and notable value: remove each (with the branch PoB removes with it)
         keyn = [i for i in alloc if infos[i].get("ascendancyName") or infos[i].get("type") in ("Notable", "Keystone")]
@@ -151,7 +151,7 @@ async def run_plan(a):
             s, ch = score(st, base, a.focus)
             return {"id": nid, "name": infos[nid]["name"], "type": infos[nid]["type"], "ascendancy": infos[nid].get("ascendancyName"),
                     "loss": round(-s * 100, 2), "change_if_missing": ch}
-        values = [r for r in await pool.map(keyn, drop) if "error" not in r]
+        values = [r for r in await pool.map_strict(keyn, drop) if "error" not in r]
     finally:
         await pool.close()
 
@@ -214,13 +214,16 @@ async def run_plan(a):
               "gems": gem_rows, "stand_ins": stand_ins, "ascendancy_order": asc, "notable_order": nots[:12],
               "note": L("PoE2 1.0 (2026-12-11) may change acts, rewards and gems: re-check after PoB updates",
                         "PoE2 1.0（2026-12-11）可能改动章节、奖励和宝石：PoB 更新后需复核")}
-    if a.level_now or a.act_now:
-        lv = a.level_now or 1
-        act_now = a.act_now or act_at_level(lv, quests)
+    if a.level_now or a.act_now or a.area_level or a.completed:
+        lv = a.level_now
+        act_now = a.act_now or (act_at_level(a.area_level or lv, quests) if a.area_level or lv else None)
+        done = set(a.completed or [])
+        report["unmatched_completed"] = sorted(done - {q["quest"] for q in quests})
+        report["earlier_rewards_to_check"] = [r for act in sorted(acts) if act_now and act < act_now for r in acts[act] if r["quest"] not in done]
         report["next"] = {"level": lv, "act": act_now,
-                          "rewards_left": [r for act in sorted(acts) if act >= act_now for r in acts[act]][:8],
-                          "gems_soon": [g for g in gem_rows if g["first_usable_level"] and lv <= g["first_usable_level"] <= lv + 10],
-                          "resist_penalty_now": penalty_at(lv)}
+                          "rewards_left": [r for act in sorted(acts) if not act_now or act >= act_now for r in acts[act] if r["quest"] not in done][:8],
+                          "gems_soon": [g for g in gem_rows if lv and g["first_usable_level"] and lv <= g["first_usable_level"] <= lv + 10],
+                          "area_level": a.area_level, "resist_penalty_now": penalty_at(a.area_level) if a.area_level else None}
     return report
 
 
@@ -272,6 +275,12 @@ def brief_plan(r):
         out.append(f"{L('next steps at level', '当前等级')} {n['level']} / {L('act', '第')} {n['act']}{'' if LANG != 'zh' else ' 章'}: "
                    + "; ".join(f"{x['quest']}: {x.get('best') or x['reward'] or L('choose one', '多选一') + ' (' + ' | '.join(c['option'] for c in x.get('choice', [])) + ')'}"
                                for x in n["rewards_left"][:5]))
+        if n["area_level"]:
+            out.append(f"Area {n['area_level']} | {n['resist_penalty_now']}%")
+        else:
+            out.append(L("Area level needed for the penalty", "请提供区域等级以确认抗性惩罚"))
+        if r["earlier_rewards_to_check"]:
+            out.append(L("Earlier rewards to verify", "前面章节待核对奖励") + f" {len(r['earlier_rewards_to_check'])}")
         if n["gems_soon"]:
             out.append("  " + L("gems unlocking soon: ", "即将可用的宝石: ") + ", ".join(f"{g['gem']} @{g['first_usable_level']}" for g in n["gems_soon"]))
     out.append(r["note"])
@@ -283,6 +292,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("cmd", choices=["rewards", "plan"])
     p.add_argument("--act", type=int); p.add_argument("--build"); p.add_argument("--focus", default="balanced", choices=["survive", "damage", "balanced"])
+    p.add_argument("--area-level", type=int, choices=range(1,101), metavar="N")
+    p.add_argument("--completed", nargs="*", help="exact completed quest names from rewards")
     p.add_argument("--level-now", type=int); p.add_argument("--act-now", type=int); p.add_argument("--workers", type=int, default=6)
     p.add_argument("--lang", default="en", choices=["en", "zh"]); p.add_argument("--brief", action="store_true"); p.add_argument("--no-cache", action="store_true"); p.add_argument("--out")
     a = p.parse_args()
@@ -294,7 +305,8 @@ def main():
     else:
         if not a.build:
             sys.exit("plan needs --build")
-        key = hashlib.sha256(json.dumps(["campaign", P.normalize_source(a.build)[:20000], a.focus, a.level_now, a.act_now]).encode()).hexdigest()
+        a.build = P.normalize_source(a.build)
+        key = P.cache_key(a, a.build)
         hit = kb.cache_get(key) if kb and not a.no_cache else None
         r = {**hit, "cache": "hit"} if hit else asyncio.run(run_plan(a))
         if kb and not hit:
@@ -310,4 +322,8 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["plan"]:
         P.ensure_runtime(__file__)
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

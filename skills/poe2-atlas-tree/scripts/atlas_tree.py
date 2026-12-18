@@ -37,7 +37,7 @@ GENERAL = {"pack_size": r"pack size|monster packs|additional packs", "rarity": r
 STYLE = {"speed": {"pack_size": 1.0, "magic_rare": 0.7, "rarity": 0.6, "waystones": 0.5, "bosses": 0.2, "special_loot": 0.4},
          "bossing": {"bosses": 1.0, "rarity": 0.8, "magic_rare": 0.5, "pack_size": 0.3, "waystones": 0.4, "special_loot": 0.8},
          "sustain": {"waystones": 1.0, "pack_size": 0.5, "rarity": 0.4, "magic_rare": 0.4, "bosses": 0.5, "special_loot": 0.3}}
-HARDER = (r"chance of monster modifiers|maximum monster modifiers|effectiveness|at least \d+ monster modifiers|additional rare monster"
+HARDER = (r"additional (?:map )?boss|chance of monster modifiers|maximum monster modifiers|effectiveness|at least \d+ monster modifiers|additional rare monster"
           r"|additional (?:\w+ )?modifiers?|extra \w+ modifiers?|empowered|manifest delirium demons|toughness of monsters")
 TYPE_W = {"K": 3.0, "N": 2.0, "s": 1.0, "S": 0.0}
 
@@ -116,13 +116,19 @@ def plan(a, nodes, adj):
         if not ids:
             unknown.append(nm); continue
         alloc |= set(ids[:1])
-    # connect already allocated nodes (the game keeps them connected; fill gaps with shortest paths)
-    for nid in sorted(alloc):
-        if nid != "root":
-            p = path_from({"root"} | (alloc - {nid}), nid, nodes, adj)
-            alloc |= set(p or [])
-    used0 = sum(0 if nodes[x]["start"] else 1 for x in alloc if x != "root")
-    budget = a.points - used0
+    targets = sorted(alloc - {"root"})
+    alloc = {"root"}
+    for nid in targets:
+        path = path_from(alloc, nid, nodes, adj)
+        if path is None:
+            return {"error": L("Unreachable node", "无法连通节点") + " " + nid}
+        alloc.update(path)
+    used0 = cost(alloc - {"root"}, nodes)
+    if used0 > a.points:
+        return {"error": L("Insufficient points for this path", "当前连接路径点数不足"), "required": used0, "points": a.points}
+    horizon = max([a.points] + list(a.stages or []))
+    initial = alloc.copy()
+    budget = horizon - used0
     order = []
     vals = {nid: value(n, a) for nid, n in nodes.items()}
     while budget > 0:
@@ -157,7 +163,12 @@ def plan(a, nodes, adj):
                       "value": round(vals[x], 2), "harder": n["harder"], "text": n["text"]})
     stages = []
     for s in sorted(set(a.stages or [])):
-        stages.append({"at_points": s, "take": [st["name"] for st in steps if st["points"] <= s and st["type"] in ("N", "K")]})
+        if s < used0 or s > used0 + spent:
+            continue
+        stages.append({"at_points": s, "future": s > a.points, "ids": [st["id"] for st in steps if st["points"] <= s], "take": [st["name"] for st in steps if st["points"] <= s and st["type"] in ("N", "K")]})
+    steps = [step for step in steps if step["points"] <= a.points]
+    alloc = initial | {step["id"] for step in steps}
+    spent = cost(alloc - {"root"}, nodes) - used0
     report = {"points": a.points, "already_used": used0, "unknown_allocated": unknown, "mechanics": a.mechanics or [], "avoid": a.avoid or [],
               "style": a.style, "steps": steps, "points_used": used0 + spent, "stages": stages,
               "harder_nodes": [s["name"] for s in steps if s["harder"]],
@@ -170,10 +181,16 @@ def plan(a, nodes, adj):
         report["reference"] = {"nodes": len(known), "unknown": sorted(ref_ids - known), "overlap": sorted(nodes[x]["name"] for x in known & alloc),
                                "in_reference_not_plan": sorted(nodes[x]["name"] for x in known - alloc if nodes[x]["type"] in ("N", "K")),
                                "in_plan_not_reference": sorted(nodes[x]["name"] for x in (alloc - known - {"root"}) if nodes[x]["type"] in ("N", "K"))}
-    report["note"] = L("game 0.5 Atlas tree (poe2db, read 2026-12-10); 1.0 (2026-12-11) may change it. Start nodes counted as free; "
-                       "mechanic sub-trees may have their own point pools in game: check with the player.",
-                       "数据为游戏 0.5 版异界天赋树（poe2db，2026-12-10 读取），1.0（2026-12-11）可能改动；起始节点按免费计；"
-                       "游戏里各机制子树可能有独立点数，请与玩家核对。")
+    seen, queue = {"root"}, ["root"]
+    for u in queue:
+        for v in sorted((adj[u] & alloc) - seen):
+            seen.add(v)
+            queue.append(v)
+    if seen != alloc or cost(alloc - {"root"}, nodes) > a.points:
+        return {"error": L("Invalid path or budget", "路线断开或超预算")}
+    version = json.loads(DATA.read_text(encoding="utf-8"))["game_version"]
+    report["note"] = f"Atlas {version} (poe2db) " + L("Start nodes are free. Check separate point pools.",
+                                                     "起始节点免费，请核对各机制独立点数池。")
     return report
 
 
@@ -183,11 +200,12 @@ def brief(r):
     if r["unknown_allocated"]:
         out.append(L("unknown node names: ", "无法识别的节点名: ") + ", ".join(r["unknown_allocated"]))
     for s in r["steps"]:
-        if s["type"] in ("N", "K"):
+        if s["type"] != "S" and not s["name"].endswith(("Start","Start_")):
             tag = "/".join(s["mechanics"] or s["general"]) or "-"
             out.append(f"  @{s['points']:>3} {'[K]' if s['type'] == 'K' else '[N]'} {s['name']} ({tag}){' !' if s['harder'] else ''}: {s['text'][:90]}")
     for st in r["stages"]:
-        out.append(f"{L('by', '到')} {st['at_points']} {L('points', '点')}: {', '.join(st['take'][-6:])}")
+        marker = L("future ", "后续 ") if st["future"] else ""
+        out.append(f"{marker}{L('by', '到')} {st['at_points']} {L('points', '点')}: {', '.join(st['take'][-6:])}")
     if r["harder_nodes"]:
         out.append(L("! harder monsters (check with poe2-map-mods): ", "! 会让怪物更强的节点（用 poe2-map-mods 评估能否扛住）: ") + ", ".join(r["harder_nodes"]))
     if "reference" in r:
@@ -217,6 +235,8 @@ def main():
         if a.points <= 0:
             sys.exit(L("give --points: Atlas points the player has (ask them)", "请用 --points 给出玩家已有的异界天赋点数（问玩家）"))
         r = plan(a, nodes, adj)
+        if "error" in r:
+            sys.exit(json.dumps(r, ensure_ascii=False))
         text = brief(r)
     if a.out:
         Path(a.out).write_text(json.dumps(r, ensure_ascii=False, indent=1))

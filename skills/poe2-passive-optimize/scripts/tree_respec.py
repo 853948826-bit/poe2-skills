@@ -10,6 +10,7 @@ jewel sockets and (by default) keystones are never removed or converted.
 """
 import argparse, asyncio, collections, hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
+import poe2pob as P
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:  # links to the online 1.0 tree planner; optional
@@ -21,35 +22,7 @@ try:  # shared memory/retrieval layer (stdlib only); optional
 except ImportError:
     kb = None
 
-POB_MCP_DIR = Path(os.environ.get("POB_MCP_DIR", "~/dev/pob-mcp")).expanduser()
-CWD = Path(os.environ.get("_TREE_RESPEC_CWD", os.getcwd()))  # caller's cwd survives the uv re-exec
-
-
-def user_path(p):
-    return (CWD / Path(p).expanduser()).resolve()
-
-
-def ensure_runtime():
-    """Re-exec inside pob-mcp's uv environment unless pob_mcp is already importable."""
-    try:
-        import pob_mcp  # noqa: F401
-        return
-    except ImportError:
-        if os.environ.get("_TREE_RESPEC_REEXEC"):
-            sys.exit(f"error: cannot import pob_mcp from {POB_MCP_DIR} (set POB_MCP_DIR)")
-    env = dict(os.environ, _TREE_RESPEC_REEXEC="1", _TREE_RESPEC_CWD=os.getcwd())
-    env.setdefault("POB_MCP_SOURCE_DIR", str(Path("~/dev/PathOfBuilding-PoE2").expanduser()))
-    # Homebrew/distro LuaJIT only skips a "#!" first line; PoB's Launch.lua starts with "#@" (bundled shim)
-    shim = Path(__file__).resolve().parent / "lua_init.lua"
-    if shim.is_file() and os.name != "nt":
-        env.setdefault("LUA_INIT", f"@{shim}")
-    # Prefer pob-mcp's own venv interpreter: works in sandboxed agents that cannot write uv's cache in $HOME
-    venv_py = POB_MCP_DIR / (".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
-    if venv_py.is_file():
-        os.execve(str(venv_py), [str(venv_py), os.path.abspath(__file__), *sys.argv[1:]], env)
-    env.setdefault("UV_CACHE_DIR", os.path.join(tempfile.gettempdir(), "uv-cache-poe2-skills"))
-    cmd = ["uv", "run", "--quiet", "--directory", str(POB_MCP_DIR), "python", os.path.abspath(__file__), *sys.argv[1:]]
-    os.execvpe("uv", cmd, env)
+user_path = P.user_path
 
 
 # ---------------------------------------------------------------- i18n
@@ -154,7 +127,7 @@ METRICS = {
 }
 GOALS = {"damage": {"dps": 1}, "defence": {"ehp": 0.5, "maxhit": 0.5}, "balanced": {"dps": 0.5, "ehp": 0.5}}
 FIELDS = sorted({"Life", "EnergyShield", "Mana", "TotalEHP", "CombinedDPS", "TotalDPS", "Minion.CombinedDPS",
-                 "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex",
+                 "MissingFireResist", "MissingColdResist", "MissingLightningResist", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex",
                  "ReqInt", "Spirit", "SpiritUnreserved", "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate",
                  "ManaOnHitRate", "ManaRecovery", "AilmentThreshold", "StunThreshold"}
                 | {t + "MaximumHitTaken" for t in DT}
@@ -390,7 +363,7 @@ class Respec:
     def problems(self, st):
         p = []
         for k in ("FireResist", "ColdResist", "LightningResist"):
-            if num(st, k) < 75: p.append(t("res_uncapped", name=name(k), v=num(st, k)))
+            if num(st, "Missing" + k) > 0: p.append(t("res_uncapped", name=name(k), v=num(st, k)))
         if num(st, "ChaosResist") < 0: p.append(t("chaos_neg", v=num(st, "ChaosResist")))
         for a in ("Str", "Dex", "Int"):
             if num(st, "Req" + a) > num(st, a): p.append(t("attr_req", name=name(a), req=num(st, "Req" + a), v=num(st, a)))
@@ -410,7 +383,7 @@ class Respec:
 
     async def peer_report(self, cur):
         lines = [l.strip() for l in user_path(self.a.peers).read_text().splitlines() if l.strip() and not l.startswith("#")]
-        from pob_mcp.importers import load_build
+        from poe2pob import load_build
 
         async def job(b, src):
             try:
@@ -443,13 +416,8 @@ class Respec:
     # ---- driver ----
     async def run(self):
         t0 = time.time()
-        from pob_mcp.importers import load_build
-        src = self.a.build.strip()
-        if src.startswith("pob2://poeninja/"):
-            src = "https://poe.ninja/poe2/pob/" + src.split("pob2://poeninja/", 1)[1]
-        if len(src) < 1024 and user_path(src).is_file():
-            f = user_path(src)
-            src = str(f) if f.suffix.lower() == ".xml" else f.read_text().strip()
+        from poe2pob import load_build
+        src = P.normalize_source(self.a.build)
         b0 = self.ws[0]
         await load_build(b0, src, "respec")
         for kv in self.a.config:  # player's real scenario, e.g. enemyIsBoss=Boss
@@ -471,8 +439,7 @@ class Respec:
             self.warnings.append(t("old_tree", v=tree0["treeVersion"], latest=tree0["latestTreeVersion"]))
         # build fingerprint + cache key: same build state and same options -> reuse the stored report
         self.build_id = hashlib.sha256(state.encode()).hexdigest()[:12]
-        opts = {k: v for k, v in vars(self.a).items() if k not in ("build", "out", "workers", "no_cache", "brief")}
-        self.cache_key = hashlib.sha256((state + json.dumps(opts, sort_keys=True, default=str)).encode()).hexdigest()
+        self.cache_key = P.cache_key(self.a, src, state)
         head["build_id"] = self.build_id
         if kb and not self.a.no_cache:
             hit = kb.cache_get(self.cache_key)
@@ -594,7 +561,7 @@ async def main(args):
     if kb and "error" not in report and report.get("cache") != "hit" and getattr(r, "cache_key", None):
         report["cache"] = "miss"
         ch = report.get("character", {})
-        title = f"{ch.get('ascendClassName') or ch.get('className')} | {' '.join(sys.argv[1:])[:120]}"
+        title = f"{ch.get('ascendClassName') or ch.get('className')} | passive tree"
         kb.add("result", report.get("build_id"), title, brief(report), data=report, key=r.cache_key)
     out = json.dumps(report, ensure_ascii=False, indent=1)
     path = user_path(args.out) if args.out else None
@@ -664,7 +631,7 @@ def brief(r, path=None):
 
 
 if __name__ == "__main__":
-    ensure_runtime()
+    P.ensure_runtime(__file__)
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--build", required=True, help="PoB code, build URL, pob2:// link, .xml path, or a file holding a code")
     p.add_argument("--list-skills", action="store_true", help="only list main-skill candidates with DPS")
@@ -699,4 +666,7 @@ if __name__ == "__main__":
         a.config = [c for c in a.config if not c.startswith("enemyIsBoss=")] + [f"enemyIsBoss={a.boss}"]
         if not a.focus:
             a.focus = ["dps:0.6", "maxhit:0.4"]
-    asyncio.run(main(a))
+    try:
+        asyncio.run(main(a))
+    except P.PobCalcError as exc:
+        sys.exit(str(exc))

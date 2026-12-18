@@ -1,5 +1,8 @@
 # AI 安装指引：流放之路2 技能包
 
+升级时请保留原引擎与旧桥接，另用空目录安装第 2 至 4 步。助手环境中设置 `POB_MCP_SOURCE_DIR`、`POB_MCP_DIR` 指向新目录。PoB 固定 3a815eb，旧补丁与新引擎不能混用。安装和自检使用相同的 `--agent` 或 `--dest` 参数，例如 `python3 install.py --doctor --agent claude`。从 Full 改用 Lite 时如出现保留模块提示，请先让用户确认是否备份移出，避免误删。
+
+
 > **这份文档是写给 AI 助手看的。** 玩家把它交给你（Claude Code、WorkBuddy、DeepSeek Harness 等），请你按下面的步骤，把同一文件夹里的技能包装到玩家电脑上，并配好计算环境。
 > 玩家不一定会用命令行或 GitHub。请用简单的中文和玩家沟通，每一步说清楚在做什么。
 
@@ -59,7 +62,7 @@ brew install luajit uv git
 ```bash
 git clone --filter=blob:none --no-checkout --depth 1 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git ~/dev/PathOfBuilding-PoE2
 cd ~/dev/PathOfBuilding-PoE2 && git sparse-checkout init --no-cone
-printf '%s\n' '/src/' '/runtime/lua/' '!*.png' '!*.dds' '!*.zst' '!*.jpg' '!*.webp' '!*.dll' > .git/info/sparse-checkout && git checkout dev
+printf '%s\n' '/src/' '/runtime/lua/' '!*.png' '!*.dds' '!*.zst' '!*.jpg' '!*.webp' '!*.dll' > .git/info/sparse-checkout && git fetch --depth 1 origin 3a815eba6c5cf38433e148e19cd2fc90b2a5112b && git checkout --detach 3a815eba6c5cf38433e148e19cd2fc90b2a5112b
 ```
 
 检查：`ls ~/dev/PathOfBuilding-PoE2/src/Launch.lua` 能看到文件。
@@ -116,8 +119,8 @@ python3 install.py --doctor
 |---|---|
 | `git clone` 很慢或失败 | 多半是网络原因。告诉玩家，问是否有代理；不要换成来历不明的镜像 |
 | `brew: command not found` | 玩家没装 Homebrew，请玩家按 brew.sh 的说明自己安装（需要电脑密码），装好后继续 |
-| 之前装过旧版技能包，自检提示 `older patch` | 在 `~/dev/pob-mcp` 里先 `git stash` 把旧补丁收起来（可以恢复），再 `git apply` 本包的 `pob-mcp/pob-mcp-fixes.patch`，然后重跑自检 |
-| PoB 是很早以前下载的 | 在 `~/dev/PathOfBuilding-PoE2` 里运行 `git pull`，拿到 1.0 的天赋树和数据 |
+| 之前装过旧版技能包，自检提示 `older patch` | 在新目录执行第 4 步，设置 `POB_MCP_DIR` 后重跑自检，保留旧目录 |
+| PoB 是很早以前下载的 | 在新目录按第 2、3 步安装指定提交，设置 `POB_MCP_SOURCE_DIR` 后重跑自检 |
 | `git apply` 失败 | 确认第 4 步先执行了 `git checkout <BASE_COMMIT>`；`~/dev/pob-mcp` 原本就存在时，先问玩家能否另放一个位置，再设置 `POB_MCP_DIR` |
 | 自检最后一项超时 | 电脑太忙。请玩家关掉占资源的大程序后再跑一次 `python3 install.py --doctor` |
 | 装在了别的位置 | 设置环境变量 `POB_MCP_DIR`（pob-mcp 的位置）和 `POB_MCP_SOURCE_DIR`（PoB 源码的位置），再跑自检 |

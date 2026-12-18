@@ -5,6 +5,9 @@ description: Path of Exile 2 (PoE2) loot filter help with the player. Builds a f
 
 # PoE2 loot filter (human in the loop)
 
+Choose a new .filter path. Existing files are protected. A null visible result means the copied text is inconclusive. Ask for English text or check in the client.
+
+
 ## Rules
 
 1. **The player decides; you bring evidence.** Learn their stage, build and preferences before generating anything, and show what the personal layer does before they install it.

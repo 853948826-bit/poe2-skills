@@ -5,6 +5,9 @@ description: Path of Exile 2 (PoE2) graphics settings tuned with the player. Ask
 
 # PoE2 graphics settings (human in the loop)
 
+Prefer in-game settings. Generate a new plan after any file change. Only the recognised display and graphics options from that plan can be applied.
+
+
 ## Rules
 
 1. **Ask first**, in one message: operating system; GPU, CPU and RAM (or offer to run the read-only hardware command from `detect`, and run it only after their yes: never run it first and ask afterwards); monitor resolution and refresh rate; goal (`fps`, `quality`, `clarity` = clear view of monster skills, `battery`); problems (crashes, stutter, input lag).

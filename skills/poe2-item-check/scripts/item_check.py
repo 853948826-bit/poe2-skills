@@ -19,7 +19,7 @@ import poe2item as I  # noqa: E402
 import poe2mods as MD  # noqa: E402
 
 LANG = "en"
-FIELDS = ["Life", "EnergyShield", "Mana", "TotalEHP", "CombinedDPS", "TotalDPS", "Minion.CombinedDPS", "FireResist", "ColdResist",
+FIELDS = ["Life", "EnergyShield", "Mana", "TotalEHP", "CombinedDPS", "TotalDPS", "Minion.CombinedDPS", "MissingFireResist", "MissingColdResist", "MissingLightningResist", "FireResist", "ColdResist",
           "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "Spirit", "SpiritUnreserved",
           "EffectiveMovementSpeedMod"] + [d + "MaximumHitTaken" for d in ("Physical", "Fire", "Cold", "Lightning", "Chaos")]
 POB_BLIND = re.compile(r"Flask|Charm|Movement Speed|Rarity|Quantity|Light Radius|Experience|Sprint|Dodge Roll|Stun|Ailment Threshold", re.I)
@@ -53,10 +53,18 @@ def tiers(item):
     for m in allmods:  # second pass: mods this base cannot roll naturally (rune "Can roll ... modifiers", essences, special crafts)
         for i, line in enumerate(m["lines"]):
             any_tpl[mod_template(line)].append((m, i))
-    out, used = [], collections.Counter()
+    out, used, seen = [], collections.Counter(), set()
+    uncertain = item.get("unidentified", False)
     for mod in item["mods"]:
         if mod["kind"] not in ("explicit", "fractured", "desecrated"):
             continue
+        affix = (mod.get("affix") or "").title()
+        grouped = affix in ("Prefix", "Suffix") and "group_id" in mod
+        if grouped and mod["group_id"] not in seen:
+            used[affix] += 1
+            seen.add(mod["group_id"])
+        if not grouped:
+            uncertain = True
         vals = I.numbers(mod["line"])
         best, special = None, False
         for src, cands in (("base", by_tpl.get(I.template(mod["line"]), [])), ("special", any_tpl.get(I.template(mod["line"]), []))):
@@ -77,8 +85,9 @@ def tiers(item):
         top_ok = None if special else next((k + 1 for k, x in enumerate(fam) if x["level"] <= ilvl), None)
         lo, hi = (rng[0] if rng else (None, None))
         roll = round((vals[0] - min(lo, hi)) / (abs(hi - lo)) , 2) if rng and hi != lo and vals else None
-        used[m["type"]] += 1
-        out.append({"line": mod["line"], "kind": mod["kind"], "affix": m["type"].lower(), "family": m["group"], "tier": t, "tiers": len(fam),
+        if not grouped:
+            used[m["type"]] += 1
+        out.append({"line": mod["line"], "kind": mod["kind"], "affix": (affix if grouped else m["type"]).lower(), "family": m["group"], "tier": t, "tiers": len(fam),
                     "best_tier_at_ilvl": top_ok, "roll": roll, "tier_range": m["lines"][i], "level": m["level"],
                     "fits_range": fits, "copied_tier": mod.get("tier"), "source": "special" if special else "base",
                     "tier_mismatch": bool(mod.get("tier") and t and mod["tier"] != t)})
@@ -87,9 +96,11 @@ def tiers(item):
     for mod in item["mods"]:  # e.g. rune enchant "+1 Suffix Modifier allowed"
         if m2 := re.match(r"\+?(\d+) (Prefix|Suffix) Modifiers? allowed", mod["line"]):
             extra[m2.group(2)] += int(m2.group(1))
-    unknown = sum(1 for x in out if not x.get("affix"))
-    open_slots = ({"prefix": limit + extra["Prefix"] - used["Prefix"], "suffix": limit + extra["Suffix"] - used["Suffix"],
-                   "uncertain": unknown > 0} if limit else None)
+    open_slots = None
+    if limit:
+        remaining = {k.lower(): limit + extra[k] - used[k] for k in ("Prefix", "Suffix")}
+        open_slots = {k: max(0, v) for k,v in remaining.items()}
+        open_slots["uncertain"] = uncertain or min(remaining.values()) < 0
     return {"base": base, "ilvl": item.get("ilvl"), "rarity": item.get("rarity"), "mods": out, "open_affixes": open_slots,
             "note": L("tiers from PoB's mod data for this base (T1 = best); open affixes assume no hidden mods",
                       "档位来自 PoB 对这个底子的词缀数据（T1 最好）；空词缀位按复制的文本计算")}
@@ -106,8 +117,8 @@ def summary(P, st):
 def gaps(P, st):
     g = {}
     for r in ("Fire", "Cold", "Lightning"):
-        if P.num(st, r + "Resist") < 75:
-            g[r] = round(75 - P.num(st, r + "Resist"))
+        if P.num(st, "Missing" + r + "Resist") > 0:
+            g[r] = round(P.num(st, "Missing" + r + "Resist"))
     for a in ("Str", "Dex", "Int"):
         if P.num(st, "Req" + a) > P.num(st, a):
             g[a] = round(P.num(st, "Req" + a) - P.num(st, a))
@@ -136,7 +147,7 @@ def slots_for(item, info):
 
 async def assess(a, item):
     import poe2pob as P
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     pool = P.Pool(1)
     try:
         b = pool.ws[0]
@@ -148,6 +159,8 @@ async def assess(a, item):
         listed = {s["slot"]: s for s in (await b.call("list_slots"))["slots"]}
         targets = [a.slot] if a.slot else slots_for(item, I.base_info(item.get("base") or ""))
         res = []
+        if not targets:
+            raise P.PobCalcError("无法确认物品槽位，请核对物品类别或明确指定 --slot")
         for slot in targets:
             cur = listed.get(slot, {})
             await b.restore(state)
@@ -305,7 +318,10 @@ def main():
     p.add_argument("--out")
     a = p.parse_args()
     LANG = a.lang
-    item = I.parse(Path(a.item).expanduser().read_text(encoding="utf-8"))
+    try:
+        item = I.parse(Path(a.item).expanduser().read_text(encoding="utf-8"))
+    except ValueError as e:
+        sys.exit(str(e))
     t0 = time.time()
     if a.cmd == "tiers":
         r = {"tiers": tiers(item)}
@@ -325,4 +341,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

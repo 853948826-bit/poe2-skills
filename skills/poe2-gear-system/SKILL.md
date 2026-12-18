@@ -5,6 +5,9 @@ description: Path of Exile 2 (PoE2) gear system planning with the player. Tries 
 
 # PoE2 gear system planning (human in the loop)
 
+For PoB calculations use the pinned 1.0 engine and bundled bridge patch. If the script rejects an old tree, missing points, a third weapon set or a mismatched group, stop. Ask the player to verify and re-export in PoB. Never edit the version label or use a previous result to bypass the check.
+
+
 ## Rules
 
 1. **The player decides; you bring evidence.** Learn their budget and constraints first, show the trade-offs, and let them pick the set.

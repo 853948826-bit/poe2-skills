@@ -20,7 +20,7 @@ except ImportError:
     kb = None
 
 FIELDS = ["Life", "EnergyShield", "Mana", "TotalEHP", "CombinedDPS", "TotalDPS", "Minion.CombinedDPS",
-          "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt",
+          "MissingFireResist", "MissingColdResist", "MissingLightningResist", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt",
           "Spirit", "SpiritUnreserved", "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate", "ManaOnHitRate",
           "ManaRecovery", "EffectiveMovementSpeedMod"] + [d + "MaximumHitTaken" for d in P.DT]
 POB_BLIND = re.compile(r"Flask|Charm|Movement Speed|Rarity|Quantity|Light Radius|Legacy|Experience|Sprint|Dodge Roll", re.I)
@@ -44,8 +44,8 @@ def gaps(st):
     """What is missing right now: resistance below cap, attribute below requirement, Spirit over-reserved."""
     g = {}
     for r in ("Fire", "Cold", "Lightning"):
-        if P.num(st, r + "Resist") < 75:
-            g[r] = 75 - P.num(st, r + "Resist")
+        if P.num(st, "Missing" + r + "Resist") > 0:
+            g[r] = P.num(st, "Missing" + r + "Resist")
     for a in ("Str", "Dex", "Int"):
         if P.num(st, "Req" + a) > P.num(st, a):
             g[a] = P.num(st, "Req" + a) - P.num(st, a)
@@ -98,11 +98,10 @@ async def evaluate(b, state, slot, raw):
 
 async def run(a):
     src = P.normalize_source(a.build)
-    key = hashlib.sha256(json.dumps([src[:20000], a.meta_report and P.user_path(a.meta_report).read_text(), a.all_uniques,
-                                     a.slots, a.chosen, a.top, a.max_variants, a.lang]).encode()).hexdigest()
+    key = P.cache_key(a, src, P.user_path(a.meta_report).read_text() if a.meta_report else "")
     if kb and not a.no_cache and (hit := kb.cache_get(key)):
         return {**hit, "cache": "hit"}, key, hit.get("build_id")
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     pool = P.Pool(a.workers)
     try:
         b0 = pool.ws[0]
@@ -164,7 +163,7 @@ async def run(a):
                     "peer_pct": j["peer_pct"], "change": delta(new, base),
                     "new_gaps": {k: v for k, v in g.items() if v > base_gaps.get(k, 0) + 0.5},
                     "check_with_player": sorted({l.strip() for l in j["raw"].splitlines() if POB_BLIND.search(l) and not l.startswith(("Variant:", "Has ", "Selected", "Allow"))})[:4]}
-        res = [r for r in await pool.map(jobs, job) if "error" not in r]
+        res = [r for r in await pool.map_strict(jobs, job) if "error" not in r]
     finally:
         await pool.close()
     by_slot = collections.defaultdict(list)
@@ -242,4 +241,8 @@ def main():
 
 if __name__ == "__main__":
     P.ensure_runtime(__file__)
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

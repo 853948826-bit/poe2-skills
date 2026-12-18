@@ -5,6 +5,11 @@ description: Path of Exile 2 (PoE2) meta build analysis with the player. Reads w
 
 # PoE2 meta build analysis (human in the loop)
 
+Use --main-skill with the exact active skill name when comparing a particular build. Report input, valid and matched counts. Incompatible characters contribute no statistics.
+
+For PoB calculations use the pinned 1.0 engine and bundled bridge patch. If the script rejects an old tree, missing points, a third weapon set or a mismatched group, stop. Ask the player to verify and re-export in PoB. Never edit the version label or use a previous result to bypass the check.
+
+
 ## Rules
 
 1. **The player decides; you bring evidence.** First learn what they want the analysis for, then show data and let them choose.

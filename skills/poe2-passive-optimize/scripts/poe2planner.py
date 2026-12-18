@@ -141,7 +141,7 @@ def link(class_name, asc_name, nodes, w1=(), w2=(), w3=(), name="", attrs=None, 
 def from_pob(tree_state, character, name="", tree=None):
     """link() from pob-mcp's get_tree_state and get_character."""
     return link(character.get("className"), character.get("ascendClassName"), tree_state.get("allocatedNodes") or [],
-                tree_state.get("weaponSet1Nodes") or [], tree_state.get("weaponSet2Nodes") or [], name=name, tree=tree)
+                tree_state.get("weaponSet1Nodes") or [], tree_state.get("weaponSet2Nodes") or [], tree_state.get("weaponSet3Nodes") or [], name=name, tree=tree)
 
 
 def for_report(tree_state, character, name="", w1=None, w2=None):
@@ -190,7 +190,7 @@ def brief(r):
 
 async def _pob_link(src, name):
     import poe2pob as P
-    from pob_mcp.importers import load_build
+    from poe2pob import load_build
     pool = P.Pool(1)
     b = pool.ws[0]
     await b.start()
@@ -242,4 +242,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    from poe2pob import PobCalcError
+    try:
+        main()
+    except PobCalcError as exc:
+        sys.exit(str(exc))

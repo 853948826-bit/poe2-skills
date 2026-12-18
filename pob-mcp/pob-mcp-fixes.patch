@@ -1,5 +1,5 @@
 diff --git a/lua/pob_bridge.lua b/lua/pob_bridge.lua
-index 8fbd82c..44b3b38 100644
+index 8fbd82c6d63b2d8d9b6869f2c8aed0c25e032dae..6cb9710445c35970aabd8bebeb6e800935de2398 100644
 --- a/lua/pob_bridge.lua
 +++ b/lua/pob_bridge.lua
 @@ -287,12 +287,15 @@ end
@@ -114,13 +114,13 @@ index 8fbd82c..44b3b38 100644
  	ensureBuildLoaded()
 -	local allocIds = json.array({ })
 +	local allocIds, weaponSetIds = json.array({ }), json.array({ })
-+	local ws1, ws2 = json.array({ }), json.array({ })
++	local ws1, ws2, ws3 = json.array({ }), json.array({ }), json.array({ })
  	for id, node in pairs(build.spec.nodes) do
  		if node.alloc then
  			allocIds[#allocIds + 1] = id
 +			if (node.allocMode or 0) ~= 0 then
 +				weaponSetIds[#weaponSetIds + 1] = id
-+				if node.allocMode == 2 then ws2[#ws2 + 1] = id else ws1[#ws1 + 1] = id end
++				if node.allocMode == 3 then ws3[#ws3 + 1] = id elseif node.allocMode == 2 then ws2[#ws2 + 1] = id else ws1[#ws1 + 1] = id end
 +			end
  		end
  	end
@@ -131,7 +131,7 @@ index 8fbd82c..44b3b38 100644
  	return {
  		classId = build.spec.curClassId,
  		ascendClassId = build.spec.curAscendClassId,
-@@ -575,6 +612,16 @@ methods.get_tree_state = function()
+@@ -575,6 +612,17 @@ methods.get_tree_state = function()
  		-- node) so this always agrees with the length of allocatedNodes below.
  		allocatedNodeCount = #allocIds,
  		allocatedNodes = allocIds,
@@ -141,14 +141,15 @@ index 8fbd82c..44b3b38 100644
 +		-- per set, and which weapon set the calculation uses now (poe2-skills: boss / clear loadouts)
 +		weaponSet1Nodes = ws1,
 +		weaponSet2Nodes = ws2,
-+		activeWeaponSet = build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1,
++		weaponSet3Nodes = ws3,
++		activeWeaponSet = build.itemsTab.activeItemSet.weaponSet or 1,
 +		-- the build's passive tree version (a build saved before an update keeps its old tree until converted)
 +		treeVersion = build.spec.treeVersion,
 +		latestTreeVersion = latestTreeVersion,
  	}
  end
  
-@@ -639,6 +686,8 @@ methods.search_tree = function(params)
+@@ -639,6 +687,8 @@ methods.search_tree = function(params)
  				allocated = node.alloc == true,
  				ascendancyName = node.ascendancyName or json.null,
  				pathCost = node.path and #node.path or json.null,
@@ -157,7 +158,7 @@ index 8fbd82c..44b3b38 100644
  			}
  			if #results >= limit then
  				break
-@@ -655,11 +704,26 @@ methods.alloc_node = function(params)
+@@ -655,11 +705,27 @@ methods.alloc_node = function(params)
  	if not id then error("params.id (node id) is required", 0) end
  	local node = build.spec.nodes[id]
  	if not node then error("unknown node id " .. tostring(params.id), 0) end
@@ -176,15 +177,16 @@ index 8fbd82c..44b3b38 100644
 +	ensureBuildLoaded()
 +	local set = tonumber(params and params.set)
 +	if set ~= 1 and set ~= 2 then error("params.set must be 1 or 2", 0) end
-+	build.itemsTab.activeItemSet.useSecondWeaponSet = (set == 2)
++	build.itemsTab.activeItemSet.weaponSet = set
 +	refreshBuild()
-+	return { ok = true, activeWeaponSet = set }
++	if build.itemsTab.activeItemSet.weaponSet ~= set then error("weapon set did not change", 0) end
++	return { ok = true, activeWeaponSet = build.itemsTab.activeItemSet.weaponSet }
 +end
 +
  methods.dealloc_node = function(params)
  	ensureBuildLoaded()
  	local id = tonumber(params and params.id)
-@@ -775,7 +839,7 @@ end
+@@ -775,7 +841,7 @@ end
  
  methods.create_spec = function(params)
  	ensureBuildLoaded()
@@ -193,7 +195,7 @@ index 8fbd82c..44b3b38 100644
  	newSpec.title = (params and params.title) or "New Tree"
  	newSpec:SelectClass(build.spec.curClassId)
  	newSpec:SelectAscendClass(build.spec.curAscendClassId)
-@@ -831,14 +895,21 @@ methods.list_slots = function()
+@@ -831,14 +897,21 @@ methods.list_slots = function()
  	ensureBuildLoaded()
  	local slots = json.array({ })
  	for _, slot in ipairs(build.itemsTab.orderedSlots) do
@@ -218,7 +220,7 @@ index 8fbd82c..44b3b38 100644
  		}
  	end
  	return { slots = slots }
-@@ -929,7 +1000,7 @@ end
+@@ -929,7 +1002,7 @@ end
  methods.equip_item_raw = function(params)
  	ensureBuildLoaded()
  	if not params or not params.text then error("params.text (raw item text) is required", 0) end
@@ -227,7 +229,7 @@ index 8fbd82c..44b3b38 100644
  	item:BuildAndParseRaw()
  	if not item.base then
  		error("could not parse item text (unrecognised base type or format)", 0)
-@@ -1013,10 +1084,34 @@ methods.set_main_skill = function(params)
+@@ -1013,10 +1086,34 @@ methods.set_main_skill = function(params)
  	local index = tonumber(params and params.index)
  	if not index then error("params.index is required", 0) end
  	build.mainSocketGroup = index
@@ -262,7 +264,7 @@ index 8fbd82c..44b3b38 100644
  local function requireGroup(groupIndex)
  	local group = build.skillsTab.socketGroupList[tonumber(groupIndex)]
  	if not group then error("unknown socket group index " .. tostring(groupIndex), 0) end
-@@ -1108,7 +1203,7 @@ local function getUniquesForSlot(slotName)
+@@ -1108,7 +1205,7 @@ local function getUniquesForSlot(slotName)
  	for _, list in pairs(data.uniques) do
  		for _, raw in ipairs(list) do
  			local ok = pcall(function()
@@ -272,7 +274,7 @@ index 8fbd82c..44b3b38 100644
  				if item.base then
  					local ok2, primarySlot = pcall(function() return item:GetPrimarySlot() end)
 diff --git a/src/pob_mcp/importers.py b/src/pob_mcp/importers.py
-index e06b9c0..cc4eac4 100644
+index e06b9c0dad4ad06f1aa58fbc4385c4937c0795ed..cc4eac438683ec4f5d13b3825ed65595a1d631e3 100644
 --- a/src/pob_mcp/importers.py
 +++ b/src/pob_mcp/importers.py
 @@ -33,7 +33,11 @@ async def load_build(bridge: BridgeProcess, source: str, name: str | None = None

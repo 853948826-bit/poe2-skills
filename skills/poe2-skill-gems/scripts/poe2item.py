@@ -40,8 +40,20 @@ def base_info(base):
     return bases().get(base) or {}
 
 
+def normalize_copy(text):
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    if re.search(r"(?m)^\s*(?:物品(?:类|類)[型別别]?|稀有度|物品[等級级]{2})\s*[:：]", text):
+        raise ValueError("检测到中文物品文本，请切换英文客户端重新复制，或提供截图核对。未计算词缀、槽位或过滤结果。")
+    return text
+
+
+def magic_base(title, candidates):
+    return max((b for b in candidates if b and (" " + b + " ") in (" " + title + " ")), key=len, default=None)
+
+
 def parse(text):
     """Item text as the game copies it. Unknown lines are kept, never guessed."""
+    text = normalize_copy(text)
     blocks = [[l.strip() for l in b.strip().splitlines() if l.strip()] for b in re.split(r"\n-{4,}\n", "\n" + text.strip() + "\n")]
     blocks = [b for b in blocks if b]
     if len(blocks) == 1:  # trade-site copies have no ---- separators: head = class, rarity and the name lines, body = the rest
@@ -66,8 +78,7 @@ def parse(text):
     elif names:
         it["base"] = names[-1]
         if it["rarity"] == "Magic":  # magic names wrap the base with an affix word on each side
-            known = [b for b in bases() if b in names[-1]]
-            it["base"] = max(known, key=len) if known else names[-1]
+            it["base"] = magic_base(names[-1], bases()) or names[-1]
     for b in blocks[1:]:
         pending = None  # a tier header (Ctrl+Alt+C) applies to the lines under it until the next header or block end
         for l in b:
@@ -82,7 +93,7 @@ def parse(text):
                 it["unidentified"] = True; continue
             if m := HEADER.match(l):
                 w = m.group("what").lower()
-                pending = {"affix": "prefix" if "prefix" in w else "suffix" if "suffix" in w else w.split()[0],
+                pending = {"group_id": len(it["mods"]), "affix": "prefix" if "prefix" in w else "suffix" if "suffix" in w else w.split()[0],
                            "tier": int(m.group("tier")) if m.group("tier") else None, "name": m.group("name")}
                 continue
             if m := re.match(r"^([A-Z][A-Za-z ]+):\s*(.+)$", l):
@@ -101,7 +112,7 @@ def parse(text):
                 continue
             mod = {"line": clean, "kind": kind, "affix": None, "tier": None, "name": None, "range": rng or None}
             if pending:
-                mod.update({k: v for k, v in pending.items() if k in ("affix", "tier", "name")})
+                mod.update({k: v for k, v in pending.items() if k in ("affix", "tier", "name", "group_id")})
                 if pending["affix"] == "implicit":
                     mod["kind"] = "implicit"
             it["mods"].append(mod)
@@ -112,7 +123,10 @@ def slot_of(item):
     c = item.get("class") or ""
     if c in CLASS_SLOT:
         return CLASS_SLOT[c]
-    return "Weapon 1" if c else None
+    weapons = {"Bows","Crossbows","Wands","Staves","Warstaves","Quarterstaves","Sceptres","Spears","Daggers",
+               "Claws","Flails","Traps","Trap Tools","Fishing Rods","One Hand Maces","Two Hand Maces","One Hand Axes",
+               "Two Hand Axes","One Hand Swords","Two Hand Swords","Thrusting One Hand Swords"}
+    return "Weapon 1" if c in weapons else None
 
 
 def numbers(line):

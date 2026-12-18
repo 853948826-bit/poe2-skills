@@ -14,7 +14,7 @@ CLI:
   poe2kb.py stats
 Store: $POE2_KB_PATH, else ~/.poe2-skills/kb.sqlite, else ./.poe2-kb/kb.sqlite (sandboxed agents).
 """
-import argparse, json, os, re, sqlite3, sys, time
+import argparse, hashlib, json, os, re, sqlite3, sys, time
 from pathlib import Path
 
 KINDS = ("result", "profile", "decision", "insight")
@@ -76,7 +76,15 @@ def data_stamp():
     calling skill's own scripts and data files. Part of every result-cache key, so an update never serves an old result."""
     here = Path(sys.argv[0]).resolve().parent
     files = [f for d in (here, here.parent / "data") if d.is_dir() for f in sorted(d.iterdir()) if f.suffix in (".py", ".json", ".lua")]
-    return _pob_commit()[:12] + ":" + str(max((int(f.stat().st_mtime) for f in files), default=0))
+    bridge = sys.modules.get("pob_mcp.bridge")
+    mcp = Path(bridge.__file__).resolve().parents[2] if bridge else Path(os.environ.get("POB_MCP_DIR", "~/dev/pob-mcp")).expanduser()
+    files += [mcp / "lua/pob_bridge.lua", mcp / "src/pob_mcp/importers.py"]
+    h = hashlib.sha256(_pob_commit().encode())
+    for f in files:
+        if f.is_file():
+            h.update(f.name.encode())
+            h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
 
 
 def _ckey(key):
@@ -85,6 +93,8 @@ def _ckey(key):
 
 def add(kind, build, title, body, data=None, key=None):
     assert kind in KINDS, kind
+    if kind == "result" and not key:
+        return None
     path = db_path(required=kind != "result")  # a result is only a cache: skip it rather than fail
     if kind == "result":
         key = _ckey(key)
@@ -100,6 +110,8 @@ def add(kind, build, title, body, data=None, key=None):
 
 
 def cache_get(key):
+    if not key:
+        return None
     key = _ckey(key)
     path = db_path(required=False)
     if path is None:
@@ -155,6 +167,15 @@ def main(argv=None):
     pr = sub.add_parser("profile"); pr.add_argument("--build", required=True)
     g = sub.add_parser("get"); g.add_argument("id", type=int); g.add_argument("--full", action="store_true")
     sub.add_parser("stats")
+    clear = sub.add_parser("clear-cache")
+    clear.add_argument("--build")
+    clear.add_argument("--yes", action="store_true")
+    export = sub.add_parser("export")
+    export.add_argument("--build", required=True)
+    export.add_argument("--out", required=True)
+    forget = sub.add_parser("forget")
+    forget.add_argument("--build", required=True)
+    forget.add_argument("--yes", action="store_true")
     a_ = p.parse_args(argv)
     if a_.cmd == "search":
         rows = search(a_.query, a_.build, a_.kind, a_.k)
@@ -174,6 +195,24 @@ def main(argv=None):
         if not r:
             sys.exit("no such entry")
         print(r[6] if a_.full and r[6] else _fmt(r[:6], width=10000))
+    elif a_.cmd in ("clear-cache", "forget", "export"):
+        if a_.build is not None and not a_.build.strip():
+            sys.exit("empty build ID")
+        where = "kind = 'result'" if a_.cmd == "clear-cache" else "1=1"
+        args = []
+        if a_.build:
+            where += " and build = ?"
+            args.append(a_.build)
+        with connect() as c:
+            c.row_factory = sqlite3.Row
+            if a_.cmd == "export":
+                rows = [dict(r) for r in c.execute("select * from entries where " + where, args)]
+                with open(a_.out, "x", encoding="utf-8") as out:
+                    json.dump(rows, out, ensure_ascii=False, indent=2)
+            elif a_.yes:
+                print("deleted", c.execute("delete from entries where " + where, args).rowcount)
+            else:
+                print("preview only, matching entries:", c.execute("select count(*) from entries where " + where, args).fetchone()[0])
     elif a_.cmd == "stats":
         with connect() as c:
             n = dict(c.execute("select kind, count(*) from entries group by kind").fetchall())
