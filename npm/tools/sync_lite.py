@@ -16,7 +16,7 @@ if __name__ == "__main__" and _Path(_sys.prefix).resolve() != _venv.resolve():
         raise SystemExit("请运行 npx poe2-skills 修复本地环境")
     _os.execve(str(_py), [str(_py), _os.path.abspath(__file__), *_sys.argv[1:]], dict(_os.environ))
 '''.replace('VERSION',pkg['version'])
-(p/'bridge/src/poe2env.py').write_text(snippet.split('if __name__')[0])
+(p/'bridge/src/poe2env.py').write_bytes(snippet.split('if __name__')[0].encode())
 original=p.parent
 checks=json.loads((original/'skills.sha256.json').read_text())
 for name,h in checks.items():
@@ -28,17 +28,17 @@ for name,h in checks.items():
     (p/name).parent.mkdir(exist_ok=True,parents=True)
     shutil.copyfile(f,p/name)
     if f.suffix=='.py':
-        src=f.read_text()
+        src=f.read_text(encoding="utf-8")
         lines=src.splitlines(True)
         pos=next(n.lineno-1 for n in ast.parse(src).body if not (isinstance(n,ast.Expr) and isinstance(n.value,ast.Constant) or isinstance(n,ast.ImportFrom) and n.module=='__future__'))
         lines.insert(pos,snippet+'\n')
         out=''.join(lines)
         ast.parse(out)
-        (p/name).write_text(out)
+        (p/name).write_bytes(out.encode())
     if f.name=='SKILL.md':
-        intro,body=f.read_text().split('\n---\n',1)
+        intro,body=f.read_text(encoding="utf-8").split('\n---\n',1)
         note=f'\nnpm 版统一用 `npx poe2-skills@{pkg["version"]} run {f.parent.name} <脚本.py> [原参数]`。故障用 `npx poe2-skills doctor`。勿上传角色资料。\n'
-        (p/name).write_text(intro+'\n---\n'+note+body)
-assert set(checks)=={str(f.relative_to(p)) for f in (p/'skills').rglob('*') if f.is_file()}
-files=[f for d in ['skills','bridge','native'] for f in (p/d).rglob('*') if f.is_file()]+[p/f for f in ['engine.zip','platforms.json','selftest.py']]
-(p/'checks.json').write_text(json.dumps({f.relative_to(p).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(files)},indent=2)+'\n')
+        (p/name).write_bytes((intro+'\n---\n'+note+body).encode())
+assert set(checks)=={f.relative_to(p).as_posix() for f in (p/'skills').rglob('*') if f.is_file()}
+files=[f for d in ['skills','bridge','native','ocr'] for f in (p/d).rglob('*') if f.is_file()]+[p/f for f in ['engine.zip','platforms.json','selftest.py']]
+(p/'checks.json').write_bytes((json.dumps({f.relative_to(p).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(files,key=lambda item:item.as_posix())},indent=2)+'\n').encode())

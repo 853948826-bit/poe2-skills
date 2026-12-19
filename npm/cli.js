@@ -18,7 +18,7 @@ const root = path.join(store,'runtime',version)
 const bridge = path.join(root,'bridge')
 const python = path.join(bridge,'.venv',windows?'Scripts/python.exe':'bin/python')
 const skills = [...new Set(Object.keys(checks).filter(x=>x.startsWith('skills/')).map(x=>x.split('/')[1]))]
-const env = {...process.env,PYTHONUTF8:'1', PYTHONDONTWRITEBYTECODE:'1', UV_PYTHON_DOWNLOADS:'automatic'}
+const env = {...process.env,POE2_NODE:process.execPath,PYTHONUTF8:'1', PYTHONDONTWRITEBYTECODE:'1', UV_PYTHON_DOWNLOADS:'automatic'}
 for (const k of ['PYTHONPATH','PYTHONHOME','VIRTUAL_ENV','UV_PROJECT_ENVIRONMENT','UV_PROJECT','UV_WORKING_DIRECTORY','UV_ENV_FILE','UV_PYTHON','UV_NO_SYNC','PYTHONOPTIMIZE']) delete env[k]
 const here = name=>path.join(__dirname,name)
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex')
@@ -84,6 +84,7 @@ async function getUv() {
 function installFiles() {
   const prefix='native/'+key+'/'
   for(const name of Object.keys(checks)) {
+    if(windows && name.startsWith('ocr/')) save(path.join(root,name),fs.readFileSync(here(name)))
     if(name.startsWith('bridge/')) save(path.join(root,name),fs.readFileSync(here(name)))
     if(name.startsWith(prefix)) {
       const base=path.basename(name)
@@ -110,6 +111,20 @@ async function setup() {
   const site=execute(python,['-I','-c','import sysconfig;print(sysconfig.get_path("purelib"))'])
   if(!fs.realpathSync(site).startsWith(fs.realpathSync(venv)+path.sep)) fail('Python 目录超出本地虚拟环境')
   save(path.join(site,'poe2.pth'),'import sys; sys.path.insert(0,sys.prefix + "/../src"); import poe2env\n')
+}
+function testOCR() {
+  const dir=path.join(root,'ocr')
+  for(const [name,hash] of Object.entries(checks)){
+    if(name.startsWith('ocr/') && !matches(path.join(root,name),hash))
+      fail('OCR 文件缺失或损坏，请重新运行 npx poe2-skills')
+  }
+  const image=path.join(dir,'check.png')
+  const script=here('skills/poe2-ocr/scripts/ocr.py')
+  const result=JSON.parse(execute(python,[script,'--image',image,'--query','resistance']))
+  const hits=result.hits.map(row=>row.text.replace(/\s/g,''))
+  if(result.source!=='tesseract-wasm/chi_sim+eng' || !hits.includes('FireResistance+73%') || !hits.includes('混沌抗性+24%'))
+    fail('OCR 中英文读图检查失败，请重新运行 npx poe2-skills')
+  return 'OCR OK, chi_sim + eng'
 }
 function test() {
   if(!fs.existsSync(python)) fail('尚未配置 Python，请运行 npx poe2-skills')
@@ -210,6 +225,7 @@ async function main(args) {
   else {
     if(cmd==='install') await setup()
     result.pob=test()
+    if(windows) result.ocr=testOCR()
     if(cmd==='doctor' && count) fail('缺少技能或文件有改动，请重新运行安装命令（自定义目录请带上 --dest 或 --agent）')
     if(cmd==='install') result.backups=activate(plans)
   }
@@ -217,6 +233,7 @@ async function main(args) {
   console.log('PoE2 Lite '+version+' · '+skills.length+' 个技能 · '+(v['dry-run']?'预览':cmd==='doctor'?'检查通过':'安装完成'))
   console.log(paths.join('\n')+'\nPoB '+root)
   if(result.pob) console.log(result.pob)
+  if(result.ocr) console.log(result.ocr)
   for(const dir of result.backups||[]) console.log('旧版备份 '+dir)
   if(cmd==='install' && !result.preview) console.log('重启助手或新开会话，发送「用 poe2-coach 帮我做一次 BD 生存体检」。')
 }

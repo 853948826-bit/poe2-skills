@@ -56,6 +56,15 @@ def waystone(line):
                     return {"index": i, "template": template, "version": data["game_version"].split()[0]}
 
 
+def tsv_lines(tsv):
+    lines = {}
+    for row in tsv.splitlines():
+        fields = row.split("\t", 11)
+        if len(fields) == 12 and fields[0] == "5" and fields[11].strip():
+            lines.setdefault(tuple(fields[1:5]), []).append((fields[11], float(fields[10]) / 100))
+    return [(" ".join(w for w, _ in words), min(c for _, c in words)) for words in lines.values()]
+
+
 def recognize(data):
     def run(cmd):
         return subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -68,17 +77,17 @@ def recognize(data):
                 return "vision", [(b["text"], b["score"]) for b in rows]
         except (OSError, subprocess.SubprocessError, ValueError):
             pass
+    if sys.platform == "win32" and Path(sys.prefix).parent.name == "bridge":
+        reader = Path(sys.prefix).parents[1] / "ocr/read.cjs"
+        node = os.environ.get("POE2_NODE") or shutil.which("node.exe")
+        if not reader.is_file() or not node:
+            sys.exit("请运行 npx poe2-skills 修复 Windows OCR。")
+        return "tesseract-wasm/chi_sim+eng", tsv_lines(run([node, str(reader)]))
     if shutil.which("tesseract"):
         langs = run(["tesseract", "--list-langs"]).splitlines()
         lang = "+".join(k for k in ("chi_sim", "chi_tra", "eng") if k in langs)
         if lang:
-            lines = {}
-            for row in run(["tesseract", "stdin", "stdout", "-l", lang, "--psm", "6", "tsv"]).splitlines()[1:]:
-                fields = row.split("\t", 11)
-                if len(fields) == 12 and fields[0] == "5" and fields[11].strip():
-                    lines.setdefault(tuple(fields[1:5]), []).append((fields[11], float(fields[10]) / 100))
-            return "tesseract/" + lang, [(" ".join(w for w, _ in words), min(c for _, c in words))
-                                         for words in lines.values()]
+            return "tesseract/" + lang, tsv_lines(run(["tesseract", "stdin", "stdout", "-l", lang, "--psm", "6", "tsv"]))
     sys.exit("未读到文字。请用多模态助手查看局部截图，或复制属性行使用 --stdin。")
 
 

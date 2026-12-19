@@ -1,0 +1,37 @@
+name: Windows OCR
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/windows-ocr]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      npm_config_audit: 'false'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - name: Build and verify Lite
+        working-directory: npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/prepare.py
+          git diff --exit-code --stat -- checks.json
+          npm ci --ignore-scripts
+          mkdir -p dist
+          npm pack --ignore-scripts --silent --pack-destination dist
+          python tools/audit.py
+      - name: Clean install, bilingual OCR, offline recall and repair
+        working-directory: npm
+        run: ./tools/windows-test.ps1

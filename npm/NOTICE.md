@@ -1,6 +1,8 @@
 # Notices
 
-- The npm edition includes the Lite skills from 853948826-bit/poe2-skills version 2026.12.20, with managed-runtime entry points.
+- Windows local OCR uses the unmodified LSTM WebAssembly build from tesseract.js-core 6.1.2 (https://github.com/naptha/tesseract.js-core) and Tesseract trained data (https://github.com/tesseract-ocr/tessdata_fast), Apache-2.0, see ocr/LICENSE. The 4.0.0_best_int traineddata files come from @tesseract.js-data/chi_sim and @tesseract.js-data/eng 1.0.0. No wrapper package code is included.
+
+- The npm edition includes the Lite skills from 853948826-bit/poe2-skills version 2026.12.21, with managed-runtime entry points.
 - PathOfBuildingCommunity/PathOfBuilding-PoE2 at 3a815eba6c5cf38433e148e19cd2fc90b2a5112b (MIT, POB-LICENSE.md). Headless Lua files are in engine.zip. Compound assignment, optional access, continue and lambda syntax are expanded for LuaJIT 2.1.1744318430. A small UTF-8 number formatting shim replaces the GUI library. No game artwork or desktop application is included.
 - juddisjudd/pob-mcp at 338354156edd2072fc804c28271557eab18d2e3f (MIT, bridge/LICENSE.md) includes the Lite bridge patch and paths adapted for a private local runtime.
 - LuaJIT 2.1.1744318430 from conda-forge (per-platform COPYRIGHT files, source URLs and archive SHA-256 in platforms.json). Windows zlib1.dll from the Path of Building revision above, zlib by Jean-loup Gailly and Mark Adler, distributed unmodified under the zlib license.

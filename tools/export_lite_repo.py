@@ -3,7 +3,7 @@
 The repo gets the lite package (12 skills, install.py, 使用说明, AI安装指引, NOTICE, LICENSE, pob-mcp patch) plus the
 maintenance tools (data refresh, packaging, sync, name and graph generators), with a Chinese README first. Never exported:
 the market skills and trade modules, tests (they hold other players' characters), downloads, backups and staging.
-Everything in <repo dir> except .git and the separately versioned npm/ project is replaced, so re-running after an update gives a clean diff to commit.
+Everything in <repo dir> except .git, .github and the separately versioned npm/ project is replaced, so re-running after an update gives a clean diff to commit.
 """
 import importlib.util, re, shutil, sys, tempfile, time
 from pathlib import Path
@@ -62,7 +62,7 @@ def main():
     dst = Path(sys.argv[1]).expanduser().resolve()
     dst.mkdir(parents=True, exist_ok=True)
     for p in dst.iterdir():
-        if p.name not in (".git", "npm"):
+        if p.name not in (".git", ".github", "npm"):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
     out = Path(tempfile.mkdtemp()) / "pkg"; out.mkdir()
     PK.stage("lite", time.strftime("%Y.%m.%d"), out)
@@ -94,7 +94,7 @@ def main():
     shutil.copy2(dst / "AI安装指引.md", dst / "docs/AI安装指引.md")
     (dst / ".gitignore").write_text(GITIGNORE)
     # Only scan files managed by this exporter. npm/ has a separate release audit.
-    exported = [p for d in dst.iterdir() if d.name not in (".git", "npm")
+    exported = [p for d in dst.iterdir() if d.name not in (".git", ".github", "npm")
                 for p in (d.rglob("*") if d.is_dir() else [d])]
     leaks = [str(p.relative_to(dst)) for p in exported if p.is_file() and ".git" not in p.parts and p.name != "export_lite_repo.py" and p.suffix in (".py", ".md", ".json", ".lua", ".txt", ".sh")
              and re.search(r"/Users/[A-Za-z]|C:\\\\Users\\\\[A-Za-z]|@gmail|@qq\.com", p.read_text(encoding="utf-8", errors="ignore"))]

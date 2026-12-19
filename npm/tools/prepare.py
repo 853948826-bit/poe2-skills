@@ -1,5 +1,7 @@
 """Restore versioned runtime files only. Rebuild all skills from the public checkout."""
 import base64
+import os
+import prepare_ocr
 import hashlib
 import io
 import json
@@ -41,4 +43,5 @@ with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tgz:
             sys.exit(f"Local edit protected: {name}")
         target.parent.mkdir(exist_ok=True, parents=True)
         target.write_bytes(content)
+prepare_ocr.prepare(os.getenv("POE2_OCR_ARCHIVES"))
 subprocess.run([sys.executable, str(root / "tools/sync_lite.py")], check=True)

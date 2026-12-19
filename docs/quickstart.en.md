@@ -16,7 +16,7 @@ After installation, restart your assistant or open a new session. Send your buil
 
 ## Look up screenshot stats
 
-Ask a vision assistant to use poe2-ocr on a cropped panel, or run `npx poe2-skills ocr --image "panel.png" --query "fire resistance"` locally after installation. Local image input requires macOS Swift with Vision or Tesseract with matching languages on PATH. Both are optional. Use `--stdin` instead of `--image "panel.png"` for pasted lines. The default response fits 3 hits and 1200 bytes. Check uncertain signs against the image. Images already sent to an assistant can still incur charges.
+Ask a vision assistant to use poe2-ocr on a cropped panel, or run `npx poe2-skills ocr --image "panel.png" --query "fire resistance"` locally after installation. Windows x64 users can install or update with `npx poe2-skills@latest`. Simplified Chinese and English OCR run locally, with no separate installation or PATH changes. Look for `OCR OK` during setup or run `npx poe2-skills doctor` to check both languages. Other platforms can use macOS Swift with Vision or Tesseract on PATH. Use `--stdin` instead of `--image "panel.png"` for pasted lines. The default response fits 3 hits and 1200 bytes. Check uncertain signs against the image. Images already sent to an assistant can still incur charges.
 
 No automatic storage. Crop out personal information before adding `--save tank-panel --set 1` to store filtered lines locally in `~/.poe2-skills/ocr.sqlite`. This replaces the same alias and weapon set. Query with `npx poe2-skills ocr --recall tank-panel --set 1 --query "cold resistance"`. Delete with `npx poe2-skills ocr --forget tank-panel --set 1`.
 

@@ -4,3 +4,6 @@
 /skills/
 /engine.zip
 *.tgz
+/ocr/engine.js
+/ocr/*.traineddata.gz
+/ocr/LICENSE

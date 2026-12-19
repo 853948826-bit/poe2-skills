@@ -24,7 +24,9 @@ npx poe2-skills
 npx poe2-skills ocr --image "panel.png" --query "火抗"
 ```
 
-本地读图需要 macOS 的 Swift 和 Vision，或 PATH 中的 Tesseract 及对应语言包（简中 chi_sim，英语 eng）。安装器不附带这些可选工具。缺少时可用助手看图，或用 `--stdin` 代替 `--image "panel.png"` 传入复制的文字。
+**Windows x64** 运行 `npx poe2-skills@latest` 即可安装或升级。首次安装需要联网，自动配置简体中文和英文 OCR。看到 `OCR OK` 后即可本地读图，无需安装 Tesseract 或配置 PATH。用 `npx poe2-skills doctor` 检查，文件损坏时重跑安装命令。截图不会发送到 OCR 服务。
+
+macOS 可用 Swift 和 Vision，Linux 可用 PATH 中的 Tesseract 及对应语言包。缺少时可用助手看图，或用 `--stdin` 代替 `--image "panel.png"` 传入复制的文字。
 
 工具默认不留存。仅在已裁掉账号、聊天等内容后，按需追加 `--save tank-panel --set 1`，把符合筛选条件的属性行存到本机 `~/.poe2-skills/ocr.sqlite`，不存图片。同代号同组覆盖，换装后需更新。保存后可追问和删除。
 
@@ -60,6 +62,6 @@ npx poe2-skills@latest
 
 ## 范围
 
-教练、剧情、装备系统、物品检查、技能宝石、天赋优化、流派参考、地图词缀、异界天赋、掉落过滤器和画面设置。资料版本见 VERSION。旧版天赋树请先在 PoB 中转换并核对。PoB 模拟取决于构筑设置，无法自动获取游戏实时面板。
+截图查数、教练、剧情、装备系统、物品检查、技能宝石、天赋优化、流派参考、地图词缀、异界天赋、掉落过滤器和画面设置。资料版本见 VERSION。旧版天赋树请先在 PoB 中转换并核对。PoB 模拟取决于构筑设置，无法自动获取游戏实时面板。
 
 第三方组件和来源见 NOTICE.md、POB-LICENSE.md、bridge/LICENSE.md 及 native 下的版权声明。本工具与 Grinding Gear Games 或 Path of Building 团队无隶属关系。
