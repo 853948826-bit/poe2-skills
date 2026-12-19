@@ -1,6 +1,6 @@
 ---
 name: poe2-loot-filter
-description: Path of Exile 2 (PoE2) loot filter help with the player. Builds a filter on NeverSink's PoE2 filter (MIT) with a personal layer on top (highlight item-level 82+ bases the build uses, show chosen items, hide unused weapon classes), validates any .filter file line by line, and explains why a pasted item is shown or hidden and with what style. Use for loot filter setup, which strictness to pick, filter errors, or questions like why an item is hidden or not highlighted. 流放之路2（PoE2）物品过滤器：按 BD 定制过滤器、选严格度、检查过滤器报错、某件物品为什么被隐藏或没高亮。
+description: PoE2 Create or adjust loot filters. 流放之路2 掉落过滤器、物品显示与隐藏。
 ---
 
 # PoE2 loot filter (human in the loop)

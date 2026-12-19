@@ -1,6 +1,6 @@
 # poe2-skills
 
-流放之路 2 AI 助手 Lite，包含 11 个技能和本地 Path of Building 计算引擎。支持 PoE2 1.0 天赋树。
+流放之路 2 AI 助手 Lite，包含 12 个技能和本地 Path of Building 计算引擎。支持 PoE2 1.0 天赋树。
 
 ## 一键安装
 
@@ -13,6 +13,25 @@ npx poe2-skills
 首次如果 npm 询问是否安装，核对名称为 poe2-skills 后输入 y。看到「安装完成」后重启助手或新开会话，发送「用 poe2-coach 给我的 BD 做生存体检，先看生命回复能否覆盖盛怒扣血」。请提供自己的 PoB 分享码、XML 文件或 WeGame 角色分享链接。缺少战斗面板时请另补数值。
 
 适用于 Claude Code、Codex、DeepSeek Harness 和 WorkBuddy。需要先安装其中一种支持 SKILL.md 的助手。只使用网页对话的用户需要有本机执行脚本的环境。
+
+## 截图查数与节省上下文
+
+把裁剪过的装备、地图或面板图发给支持看图的助手，问「用 poe2-ocr 只查武器组 1 的火抗，保留正负号」。一项清楚的数值可直接回答，多行文字按问题检索，默认最多 3 行、1200 字节。地图词缀可对照本地词库。识别有疑问时核对原图。已发到对话的图片仍按助手规则计费。
+
+安装后也可直接在本地查图，避免向模型发送整张截图。
+
+```sh
+npx poe2-skills ocr --image "panel.png" --query "火抗"
+```
+
+本地读图需要 macOS 的 Swift 和 Vision，或 PATH 中的 Tesseract 及对应语言包（简中 chi_sim，英语 eng）。安装器不附带这些可选工具。缺少时可用助手看图，或用 `--stdin` 代替 `--image "panel.png"` 传入复制的文字。
+
+工具默认不留存。仅在已裁掉账号、聊天等内容后，按需追加 `--save tank-panel --set 1`，把符合筛选条件的属性行存到本机 `~/.poe2-skills/ocr.sqlite`，不存图片。同代号同组覆盖，换装后需更新。保存后可追问和删除。
+
+```sh
+npx poe2-skills ocr --recall tank-panel --set 1 --query "冰抗"
+npx poe2-skills ocr --forget tank-panel --set 1
+```
 
 ## 安装行为
 

@@ -1,6 +1,6 @@
 ---
 name: poe2-passive-optimize
-description: Path of Exile 2 (PoE2) passive-tree diagnosis and respec, done together with the player. Starts from real play problems (can't kill things, can't survive, keeps getting frozen or stunned, runs out of mana, wonders if there is a better approach) and combines the real Path of Building engine, poe.ninja data on similar players, and game knowledge. Keeps the point total fixed and lets the player approve every change. Also plans boss and clear setups - weapon-set passives re-planned for a boss fight so swapping weapons switches between them, or a full boss tree. Use for PoE2 passive tree optimisation, respec, which nodes to change, why a build feels weak, a bossing tree, or weapon-set passive loadouts. 流放之路2（PoE2）天赋树诊断与优化，和玩家一起完成，用于天赋优化、洗点、加点、天赋树怎么改、BD 哪里不行、打 Boss 和清图两套天赋、武器切换天赋。
+description: PoE2 PoB passive tree respec and weapon sets. 流放之路2 天赋优化、洗点、双武器和打王配置。
 ---
 
 # PoE2 passive-tree diagnosis and respec (human in the loop)
@@ -107,22 +107,7 @@ When the player rejects a step, put unwanted additions in `--exclude-add` and no
 - List the in-game respec order: what to refund first, what to take after. PoB picks the first option on newly allocated attribute nodes (`attribute_nodes_added`); in game the player chooses Strength, Dexterity or Intelligence to fit their gear.
 - In the summary, keep [PoB-calculated] gains apart from [Experience-based] advice.
 
-## Boss and clear setups
-
-When the player bosses with a build tuned for mapping (or asks for a bossing tree):
-
-1. **Ask first:** which boss tier (`Boss`, `Pinnacle`, `Uber`; PoB's PoE2 default for the enemy is Pinnacle), whether they can put the same weapons on both weapon sets, and whether a respec is acceptable or only a free swap.
-2. **Weapon-set loadout (free to switch in game):**
-   ```bash
-   python3 $LO plan --build <source> [--boss Pinnacle] [--focus dps:0.6 maxhit:0.4] [--lang zh] --brief --out /tmp/loadout.json
-   ```
-   The main tree stays; the active weapon set's passives are re-planned for the boss with the same number of points. The digest gives the swaps, the boss loadout's change against the boss, and what it would cost if used for clearing (enemy set to ordinary monsters). The player keeps the current allocation on one weapon set and allocates the boss loadout on the other, with the same weapons there; `boss_loadout.pob_code` holds the boss version to check in PoB. About 5-7 minutes. Read `setup_cost` to the player: if the other weapon set already has points (`other_set_points`), changing them to the boss loadout is a one-time respec that costs gold; only switching afterwards is free. Never call the whole setup free.
-3. **Full boss tree (a respec):** `python3 $T --build <source> --boss Pinnacle [--max-respec-points N] --brief`: the usual optimiser with the enemy set to the boss and the focus on single-target DPS and max hit. Report the points to respec; the gold cost is not known to the script.
-4. **Limits to say out loud:** PoB's boss presets are from PoE1, so the script cannot say whether a given PoE2 boss is beatable; it scores single-target damage and the weakest max hit against a boss-tier enemy. Damage over time, boss mechanics and movement are [Experience-based].
-
-## Report fields
-
-`main_skill`, `focus`, `limits`; `baseline_problems`, `baseline_metrics` → `final_metrics`; `final_effect` (change from the original: DPS and EHP in %, other focus metrics as weighted %); `swaps`; `net_change`; `lowest_value_nodes`; `best_additions`; `keystone_ideas` (diagnose mode only); `peers`; `points` (`respecced` = points refunded); `warnings`; `final_pob_code` (only when something changed).
+For boss/clear loadouts, report field definitions or direct pob2 MCP operations, read [advanced instructions](references/advanced.md) first.
 
 ## When things go wrong
 
@@ -131,7 +116,3 @@ When the player bosses with a build tuned for mapping (or asks for a bossing tre
 - `baseline_constraint_issues` not empty: the build already has unmet attribute requirements, uncapped resistances or similar; explain that first.
 - Load failure (zlib, unparsed URL): ask for another source, such as a pasted PoB code or an exported `.xml`.
 - Some reference builds fail (`peers.failures`): usually private or deleted characters. Continue with the rest and say how many were compared.
-
-## With the pob2 MCP connected
-
-Use its tools (`load_build`, `alloc_node`, `dealloc_node`, `equip_item_raw`, `add_gem`, `set_config`, `get_stats`) to fine-tune on the player's request or to verify [Experience-based] advice, then `export_build` for a new code.

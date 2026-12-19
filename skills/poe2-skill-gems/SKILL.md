@@ -1,6 +1,6 @@
 ---
 name: poe2-skill-gems
-description: Path of Exile 2 (PoE2) skill gem and support gem setup with the player, on the Path of Building engine. For every skill group it measures what each current support is worth, lists the supports that group can take (PoB's own compatibility check), and finds the swaps that gain the most - damage skills on their own DPS, buffs and auras on the main skill's DPS and EHP - while keeping Spirit within the total, lineage supports once per character and no duplicates in a group. Supports PoB cannot value (triggers, energy, mana, utility) are kept and put to the player. Use for which supports to use, best support gems for a skill, gem links, or whether a support is doing anything. 流放之路2（PoE2）技能宝石搭配：每个技能该配哪些辅助宝石、现在的辅助值不值、换哪个提升最大、精魂和属性够不够。
+description: PoE2 Skill links, supports and Spirit reservation. 流放之路2 技能宝石、辅助搭配与精魂保留。
 ---
 
 # PoE2 skill gem setup (human in the loop)

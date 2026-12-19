@@ -1,6 +1,6 @@
 ---
 name: poe2-campaign
-description: Path of Exile 2 (PoE2) campaign and leveling guide tailored to the player's target build, using Path of Building's data and engine. Lists every permanent campaign reward per act (resistances, Spirit, life, passive points, choice rewards) and tries each choice reward in PoB to say which suits this build; gives the character level each of the build's gems first works at (gem tier) with same-element stand-ins before that; orders ascendancy points and key notables by how much the build loses without them; tracks passive points and resistance penalty by act; and from the player's current level gives the next steps. Use for leveling, campaign route, what to pick from quest rewards, which skill to use before the main one, or ascendancy order. 流放之路2（PoE2）剧情攻略：按目标 BD 定制升级路线、任务奖励怎么选、主技能前用什么过渡、升华点先后。
+description: PoE2 Leveling routes, rewards and early gems. 流放之路2 剧情路线、任务奖励、开荒练级。
 ---
 
 # PoE2 campaign guide (human in the loop)

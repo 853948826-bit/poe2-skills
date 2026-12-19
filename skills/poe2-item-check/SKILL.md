@@ -1,6 +1,6 @@
 ---
 name: poe2-item-check
-description: Path of Exile 2 (PoE2) item check with the player. Reads an item the player copied in game (Ctrl+C, or Ctrl+Alt+C with tiers), swaps it into their build in Path of Building and shows what it changes (DPS, EHP, max hit, resistances, attributes, Spirit, mods lost), rates every mod by tier on that base and counts open affix slots. Use for is this item good, is it an upgrade, what tier is this mod, or how many affixes are open. 流放之路2（PoE2）物品检查：复制的装备对我的 BD 提升多少、词缀第几档、还有几个空位、留着还是换掉。
+description: PoE2 copied item tiers, open affixes and PoB swaps. 流放之路2 复制装备查词缀档位、空位与换装收益。
 ---
 
 # PoE2 item check (human in the loop)

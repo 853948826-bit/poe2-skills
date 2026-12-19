@@ -1,7 +1,7 @@
 {
   "name": "poe2-skills",
-  "version": "2026.12.18",
-  "description": "流放之路 2 AI 助手 Lite，一键部署 11 个技能与本地 Path of Building 计算环境",
+  "version": "2026.12.20",
+  "description": "流放之路 2 AI 助手 Lite，一键部署 12 个技能与本地 Path of Building 计算环境",
   "license": "MIT",
   "homepage": "https://github.com/853948826-bit/poe2-skills",
   "keywords": [

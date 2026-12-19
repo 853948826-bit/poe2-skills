@@ -9,7 +9,7 @@ data={m.name[8:]:tar.extractfile(m).read() for m in tar}
 expected=json.loads(data['checks.json'])
 assert len(data)==len(tar.getmembers())
 assert set(data)==set(expected)|set(['LICENSE','NOTICE.md','POB-LICENSE.md','README.md','VERSION','checks.json','cli.js','package.json'])
-assert {name.split('/')[1] for name in expected if name.startswith('skills/')} == set('poe2-atlas-tree poe2-campaign poe2-coach poe2-gear-system poe2-graphics poe2-item-check poe2-loot-filter poe2-map-mods poe2-meta-builds poe2-passive-optimize poe2-skill-gems'.split())
+assert {name.split('/')[1] for name in expected if name.startswith('skills/')} == set('poe2-atlas-tree poe2-campaign poe2-coach poe2-ocr poe2-gear-system poe2-graphics poe2-item-check poe2-loot-filter poe2-map-mods poe2-meta-builds poe2-passive-optimize poe2-skill-gems'.split())
 for name,h in expected.items():
  assert hashlib.sha256(data[name]).hexdigest()==h,name
  if name.endswith('.py'): ast.parse(data[name])

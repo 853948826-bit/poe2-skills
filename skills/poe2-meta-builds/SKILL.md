@@ -1,6 +1,6 @@
 ---
 name: poe2-meta-builds
-description: Path of Exile 2 (PoE2) meta build analysis with the player. Reads what poe.ninja shows for a class and skill, loads 10-20 real characters into the Path of Building engine, and reports what the archetype has in common (keystones, notables, support gems, uniques and bases per slot, DPS / EHP / max hit / mana / movement speed spread). Can compare the player's own build against it. Use when the player asks what is popular or strong, which build to play, what top players of a build use, or how their build differs from others. 流放之路2（PoE2）热门 BD 分析：poe.ninja 热门构筑、某个 BD 的高玩都怎么配、我的 BD 和主流差在哪、该玩什么 BD。
+description: PoE2 Popular builds and poe.ninja comparisons. 流放之路2 赛季热门 BD、流派选择与角色对比。
 ---
 
 # PoE2 meta build analysis (human in the loop)

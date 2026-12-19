@@ -50,7 +50,7 @@ function matches(file,hash) {
   return stat(file)?.isFile() && sha(fs.readFileSync(file))===hash
 }
 function verifyPackage() {
-  if(skills.length!==11) fail('Lite 清单不完整')
+  if(skills.length!==12) fail('Lite 清单不完整')
   for(const [name,hash] of Object.entries(checks)){
     if(!matches(here(name),hash)) fail('安装包校验失败 '+name)
   }
@@ -171,6 +171,7 @@ function activate(plans) {
   return [...new Set(swaps.filter(s=>s.prev).map(s=>path.dirname(s.prev)))]
 }
 async function main(args) {
+  if(args[0]==='ocr') return main(['run','poe2-ocr','ocr.py',...args.slice(1)])
   if(args[0]==='run') {
     const [,name,script,...rest]=args
     const file='skills/'+name+'/scripts/'+script
@@ -189,6 +190,7 @@ async function main(args) {
     'poe2-skills '+version+' · PoE2 Lite',
     'npx poe2-skills                  安装或修复技能和本地 PoB',
     'npx poe2-skills doctor           检查技能和真实 PoB 计算',
+    'npx poe2-skills ocr --image "panel.png" --query "火抗"',
     'npx poe2-skills run poe2-coach coach.py skills',
     '--agent claude|codex|dsh|workbuddy   指定助手',
     '--dest <目录>    自定义 skills 目录',

@@ -1,6 +1,6 @@
 ---
 name: poe2-gear-system
-description: Path of Exile 2 (PoE2) gear system planning with the player. Tries candidate uniques slot by slot in the Path of Building engine (popular ones from a meta analysis, or every unique PoB knows), shows what each swap gains and costs, which new gaps it opens (resistances, attributes, Spirit) and which current mods would be lost, then plans a whole set and lists what the remaining rare slots must cover. Use for which uniques to build around, what to buy next for a build, gear upgrade plans within a budget, or why a swap made the character weaker. 流放之路2（PoE2）BD 装备体系组合：暗金怎么搭、换哪件、预算内怎么配装、剩下的稀有装备要补哪些属性。
+description: PoE2 Build around uniques and balance gear. 流放之路2 暗金搭配、装备体系、补抗和属性。
 ---
 
 # PoE2 gear system planning (human in the loop)

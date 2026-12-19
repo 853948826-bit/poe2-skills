@@ -1,6 +1,6 @@
 ---
 name: poe2-graphics
-description: Path of Exile 2 (PoE2) graphics settings tuned with the player. Asks for the hardware, monitor and goal (frame rate, picture quality, clear view of monster skills in fights, battery life) and current problems (crashes, stutter, input lag), reads the player's own settings file, proposes changes with reasons, and - only after the player agrees and with the game closed - applies them with a timestamped backup and a one-command restore. Only well-understood settings that already exist in the file are changed; everything else is advice for the in-game menu. Use for PoE2 FPS, lag, stutter, crashes, best settings, or a laptop running hot. 流放之路2（PoE2）画面设置优化：提高帧数、降低延迟、看清战场、笔记本省电、解决卡顿和崩溃。
+description: PoE2 FPS, stutter, crashes and graphics settings. 流放之路2 画质、帧率、卡顿与闪退。
 ---
 
 # PoE2 graphics settings (human in the loop)

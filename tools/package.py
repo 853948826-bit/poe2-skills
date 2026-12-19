@@ -17,11 +17,7 @@ NEEDS_POB = ("poe2-budget-upgrade", "poe2-campaign", "poe2-coach", "poe2-item-ch
 POB_DATA_ONLY = ("poe2-hideout-flip",)  # crafting reads PoB's mod data files; the rest of it needs nothing
 TRADE_MODULES = ("poe2market", "poe2trade")  # never in the lite edition
 LITE_DESC = {  # lite-edition descriptions of skills whose full version also trades
-    "poe2-item-check": "Path of Exile 2 (PoE2) item check with the player. Reads an item the player copied in game (Ctrl+C, or "
-                       "Ctrl+Alt+C with tiers), swaps it into their build in Path of Building and shows what it changes (DPS, EHP, max "
-                       "hit, resistances, attributes, Spirit, mods lost), rates every mod by tier on that base and counts open affix "
-                       "slots. Use for is this item good, is it an upgrade, what tier is this mod, or how many affixes are open. "
-                       "流放之路2（PoE2）物品检查：复制的装备对我的 BD 提升多少、词缀第几档、还有几个空位、留着还是换掉。",
+    "poe2-item-check": "PoE2 copied item tiers, open affixes and PoB swaps. 流放之路2 复制装备查词缀档位、空位与换装收益。",
 }
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
 EDITIONS = {
@@ -48,7 +44,7 @@ def stage(edition, version, out):
         shutil.copytree(src, dst, ignore=lambda d, fs: [f for f in fs if f in shared_names and Path(d).name == "scripts"] + list(SKIP(d, fs)))
         (dst / "scripts").mkdir(exist_ok=True)
         own = " ".join(p.read_text(encoding="utf-8") for p in (dst / "scripts").glob("*.py"))
-        for p in shared:
+        for p in ([] if n == "poe2-ocr" else shared):
             mod = p.stem
             if mod in ("poe2market", "poe2trade", "poe2planner") and not re.search(rf"^\s*(import|from) {mod}\b", own, re.M):
                 continue

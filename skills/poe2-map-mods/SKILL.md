@@ -1,6 +1,6 @@
 ---
 name: poe2-map-mods
-description: Path of Exile 2 (PoE2) waystone mods against the player's own build, done with the player. Rates every waystone mod for this build (Path of Building calculation where PoB can model it - max resistances, penetration, monster crit and resistances, extra damage, monster damage and life - and labelled experience rules for the rest, adjusted to the build), shows each mod's reward, writes the in-game waystone search regex (English or Chinese, checked so it catches every roll of the avoided mods and nothing else), ranks the player's waystones, and finds the richest mod set the build can carry - or how much tougher the build must get for a riskier one. Use for which map mods to avoid, waystone regex, which waystones to run, juicing maps, or why maps feel deadly. 流放之路2（PoE2）异界地图词缀收益：哪些词缀对我的 BD 危险、盛怒扣血和减回复地图、地图石正则、先跑哪张图、怎么在扛得住的前提下堆收益。
+description: PoE2 Waystone risks, regex and sustain. 流放之路2 地图词缀避坑、正则、盛怒扣血与减回复。
 ---
 
 # PoE2 waystone mods (human in the loop)

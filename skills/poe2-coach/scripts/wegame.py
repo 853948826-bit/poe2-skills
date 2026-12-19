@@ -1,4 +1,5 @@
 """Read a public PoE2 Helper share from stdin. No player identifiers, raw replies or cache on disk."""
+import argparse
 import http.client
 import json
 import re
@@ -118,12 +119,34 @@ def inspect(role, equipment, skills, tree, jewels):
             "jewels": [[clean(s) for m in j["jewel"]["mod_descriptions"] for s in m["values"]] for j in jewels]}
 
 
+def brief(result, focus=None):
+    out = {k: result[k] for k in ("source", "class", "level", "limits", "checks")}
+    if focus:
+        def walk(obj, path):
+            if isinstance(obj, (dict, list)):
+                for key, value in (obj.items() if isinstance(obj, dict) else enumerate(obj)):
+                    yield from walk(value, f"{path}.{key}")
+            elif isinstance(obj, str) and focus.casefold() in obj.casefold():
+                yield [path, obj[:180]]
+        fields = ("items", "skills", "passives", "quest_mods", "jewels", "listed_spirit")
+        matches = [hit for field in fields for hit in walk(result[field], field)]
+        out.update(matches=len(matches), hits=matches[:5])
+    return out
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--brief", action="store_true")
+    parser.add_argument("--focus", help="只列出前五个含该词的字段")
+    args = parser.parse_args()
     try:
         result = read_share(sys.stdin.readline(512))
     except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError):
         sys.exit("无法读取 WeGame 公开分享。请检查链接或稍后重试，也可以改用面板截图和 PoB 导出。")
-    print(json.dumps(result, ensure_ascii=False, indent=1))
+    if args.brief or args.focus:
+        print(json.dumps(brief(result, args.focus), ensure_ascii=False, separators=(",", ":")))
+    else:
+        print(json.dumps(result, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

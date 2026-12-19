@@ -1,8 +1,8 @@
-# poe2-skills 2026.12.18（精简版）
+# poe2-skills 2026.12.20（精简版）
 
 [English](README.en.md)
 
-给《流放之路 2》玩家的 11 个 AI 技能。用自己的角色做生存体检、比较换装收益、筛掉危险地图词缀。支持 Claude Code、Codex、WorkBuddy 和 DeepSeek Harness。
+给《流放之路 2》玩家的 12 个 AI 技能。用自己的角色做生存体检、比较换装收益、筛掉危险地图词缀。支持 Claude Code、Codex、WorkBuddy 和 DeepSeek Harness。
 
 ## 一键安装
 
@@ -17,6 +17,25 @@ npx poe2-skills
 看到「安装完成」后，重启助手或新开会话。按下文准备好构筑，把它和这句话一起发给助手。
 
 > 用 poe2-coach 给我的 BD 做生存体检。先核对主技能和武器组，再看我打 Boss 停手时为什么掉血，列出最值得改的三项。
+
+## 截图查数与节省上下文
+
+把裁剪过的装备、地图或面板图发给支持看图的助手，问「用 poe2-ocr 只查武器组 1 的火抗，保留正负号」。一项清楚的数值可直接回答，多行文字按问题检索，默认最多 3 行、1200 字节。地图词缀可对照本地词库。识别有疑问时核对原图。已发到对话的图片仍按助手规则计费。
+
+安装后也可直接在本地查图，避免向模型发送整张截图。
+
+```sh
+npx poe2-skills ocr --image "panel.png" --query "火抗"
+```
+
+本地读图需要 macOS 的 Swift 和 Vision，或 PATH 中的 Tesseract 及对应语言包（简中 chi_sim，英语 eng）。安装器不附带这些可选工具。缺少时可用助手看图，或用 `--stdin` 代替 `--image "panel.png"` 传入复制的文字。
+
+工具默认不留存。仅在已裁掉账号、聊天等内容后，按需追加 `--save tank-panel --set 1`，把符合筛选条件的属性行存到本机 `~/.poe2-skills/ocr.sqlite`，不存图片。同代号同组覆盖，换装后需更新。保存后可追问和删除。
+
+```sh
+npx poe2-skills ocr --recall tank-panel --set 1 --query "冰抗"
+npx poe2-skills ocr --forget tank-panel --set 1
+```
 
 ## 国际服如何导入自己的角色
 
@@ -58,24 +77,25 @@ npx poe2-skills
 
 | Skill | 依赖 | 用途 |
 |---|---|---|
-| `poe2-atlas-tree` | - | 流放之路2（PoE2）异界地图天赋：按已有点数和玩法偏好规划异界天赋树路线、分阶段加点、与地图词缀联动、对比参考天赋树。 |
-| `poe2-campaign` | PoB | 流放之路2（PoE2）剧情攻略：按目标 BD 定制升级路线、任务奖励怎么选、主技能前用什么过渡、升华点先后。 |
-| `poe2-coach` | PoB | 流放之路2（PoE2）总入口教练：支持 WeGame 国服角色分享链接和双武器组生存排查。玩家用自己的话描述情况（BD 很弱、老是死、下一步干什么），先问关键问题、记住玩家档案、做一次 BD 快速体检，再交给合适的专项 skill。 |
-| `poe2-gear-system` | PoB | 流放之路2（PoE2）BD 装备体系组合：暗金怎么搭、换哪件、预算内怎么配装、剩下的稀有装备要补哪些属性。 |
-| `poe2-graphics` | - | 流放之路2（PoE2）画面设置优化：提高帧数、降低延迟、看清战场、笔记本省电、解决卡顿和崩溃。 |
-| `poe2-item-check` | PoB | 流放之路2（PoE2）物品检查：复制的装备对我的 BD 提升多少、词缀第几档、还有几个空位、留着还是换掉。 |
-| `poe2-loot-filter` | - | 流放之路2（PoE2）物品过滤器：按 BD 定制过滤器、选严格度、检查过滤器报错、某件物品为什么被隐藏或没高亮。 |
-| `poe2-map-mods` | PoB | 流放之路2（PoE2）异界地图词缀收益：哪些词缀对我的 BD 危险、盛怒扣血和减回复地图、地图石正则、先跑哪张图、怎么在扛得住的前提下堆收益。 |
-| `poe2-meta-builds` | PoB | 流放之路2（PoE2）热门 BD 分析：poe.ninja 热门构筑、某个 BD 的高玩都怎么配、我的 BD 和主流差在哪、该玩什么 BD。 |
-| `poe2-passive-optimize` | PoB | 流放之路2（PoE2）天赋树诊断与优化，和玩家一起完成，用于天赋优化、洗点、加点、天赋树怎么改、BD 哪里不行、打 Boss 和清图两套天赋、武器切换天赋。 |
-| `poe2-skill-gems` | PoB | 流放之路2（PoE2）技能宝石搭配：每个技能该配哪些辅助宝石、现在的辅助值不值、换哪个提升最大、精魂和属性够不够。 |
+| `poe2-atlas-tree` | - | 流放之路2 异界天赋、刷图机制与点数路线。 |
+| `poe2-campaign` | PoB | 流放之路2 剧情路线、任务奖励、开荒练级。 |
+| `poe2-coach` | PoB | 流放之路2 BD 体检、暴毙排查、国服分享与下一步。 |
+| `poe2-gear-system` | PoB | 流放之路2 暗金搭配、装备体系、补抗和属性。 |
+| `poe2-graphics` | - | 流放之路2 画质、帧率、卡顿与闪退。 |
+| `poe2-item-check` | PoB | 流放之路2 复制装备查词缀档位、空位与换装收益。 |
+| `poe2-loot-filter` | - | 流放之路2 掉落过滤器、物品显示与隐藏。 |
+| `poe2-map-mods` | PoB | 流放之路2 地图词缀避坑、正则、盛怒扣血与减回复。 |
+| `poe2-meta-builds` | PoB | 流放之路2 赛季热门 BD、流派选择与角色对比。 |
+| `poe2-ocr` | - | 流放之路2 截图识别、面板查数、装备和地图词缀取证。 |
+| `poe2-passive-optimize` | PoB | 流放之路2 天赋优化、洗点、双武器和打王配置。 |
+| `poe2-skill-gems` | PoB | 流放之路2 技能宝石、辅助搭配与精魂保留。 |
 
 **已用 npx 安装的玩家可以跳过以下两节。** 如果选用 [Lite ZIP 安装包](https://github.com/853948826-bit/poe2-skills/releases/latest)，标注 PoB 的技能需要手动配置计算环境，其余技能只需 Python 3.9+。
 
 ## 手动安装 ZIP
 
 ```bash
-unzip poe2-skills-lite-2026.12.18.zip && cd poe2-skills-lite-2026.12.18
+unzip poe2-skills-lite-2026.12.20.zip && cd poe2-skills-lite-2026.12.20
 python3 install.py              # 装到本机找到的所有助手：~/.claude/skills、~/.workbuddy/skills、~/.agents/skills
 python3 install.py --dry-run    # 先看会改什么
 ```
@@ -108,7 +128,7 @@ MIT 许可（LICENSE）。与 Grinding Gear Games、poe.ninja、poe2db、Path of
 
 | 路径 | 内容 |
 |---|---|
-| `skills/` | 11 个技能，每个文件夹自带所需的共享模块，可以单独复制使用 |
+| `skills/` | 12 个技能，每个文件夹自带所需的共享模块，可以单独复制使用 |
 | [`npm/`](https://github.com/853948826-bit/poe2-skills/tree/main/npm) | npx 安装器、运行环境清单与重建工具 |
 | `install.py` | 安装到本机的 AI 助手（`--dry-run` 先预览，`--doctor` 自检） |
 | `使用说明.md` / `AI安装指引.md` | 给玩家的使用说明 / 交给 AI 助手代为安装的指引 |

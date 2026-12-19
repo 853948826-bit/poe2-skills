@@ -1,6 +1,6 @@
 ---
 name: poe2-atlas-tree
-description: Path of Exile 2 (PoE2) Atlas passive tree planning with the player. From the Atlas points they have, how they map (speed, bossing, sustain) and the league mechanics they like or avoid (Breach, Delirium, Ritual, Expedition, Abyss, Temple, Essences, Strongboxes, Shrines, Rogue Exiles, Azmeri Spirits, Summoning Circles, biomes, Tablets), plans which nodes to take and in what order, in stages for future points; flags nodes that make monsters stronger so the map-mods skill can check the build survives; compares with a reference tree. Use for Atlas tree, atlas points, which mechanic to farm, or juicing maps. 流放之路2（PoE2）异界地图天赋：按已有点数和玩法偏好规划异界天赋树路线、分阶段加点、与地图词缀联动、对比参考天赋树。
+description: PoE2 Atlas passive paths and farming. 流放之路2 异界天赋、刷图机制与点数路线。
 ---
 
 # PoE2 Atlas tree (human in the loop)

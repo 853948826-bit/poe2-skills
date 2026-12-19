@@ -1,6 +1,6 @@
 """Build the public lite repository from this project: python3 tools/export_lite_repo.py <repo dir>
 
-The repo gets the lite package (11 skills, install.py, 使用说明, AI安装指引, NOTICE, LICENSE, pob-mcp patch) plus the
+The repo gets the lite package (12 skills, install.py, 使用说明, AI安装指引, NOTICE, LICENSE, pob-mcp patch) plus the
 maintenance tools (data refresh, packaging, sync, name and graph generators), with a Chinese README first. Never exported:
 the market skills and trade modules, tests (they hold other players' characters), downloads, backups and staging.
 Everything in <repo dir> except .git and the separately versioned npm/ project is replaced, so re-running after an update gives a clean diff to commit.
@@ -20,7 +20,7 @@ ZH_REPO = """
 
 | 路径 | 内容 |
 |---|---|
-| `skills/` | 11 个技能，每个文件夹自带所需的共享模块，可以单独复制使用 |
+| `skills/` | 12 个技能，每个文件夹自带所需的共享模块，可以单独复制使用 |
 | [`npm/`](https://github.com/853948826-bit/poe2-skills/tree/main/npm) | npx 安装器、运行环境清单与重建工具 |
 | `install.py` | 安装到本机的 AI 助手（`--dry-run` 先预览，`--doctor` 自检） |
 | `使用说明.md` / `AI安装指引.md` | 给玩家的使用说明 / 交给 AI 助手代为安装的指引 |
@@ -48,7 +48,7 @@ EN_REPO = """
 ## Repository layout
 
 [`npm/`](https://github.com/853948826-bit/poe2-skills/tree/main/npm) (npx installer and build tools),
-`skills/` (11 skills, each with its shared modules), `install.py` (install, `--dry-run`, `--doctor`), `使用说明.md` (player guide,
+`skills/` (12 skills, each with its shared modules), `install.py` (install, `--dry-run`, `--doctor`), `使用说明.md` (player guide,
 Chinese), `AI安装指引.md` (install guide for an agent, Chinese), `pob-mcp/` (patch), `shared/` (shared module sources; run
 `tools/sync_skills.sh` after changing them), `tools/` (data refresh after a game update, packaging, sync, generators).
 The acceptance tests use real players' characters and are not published. The full edition (three market skills) is shared in

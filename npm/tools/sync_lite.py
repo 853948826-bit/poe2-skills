@@ -37,10 +37,7 @@ for name,h in checks.items():
         (p/name).write_text(out)
     if f.name=='SKILL.md':
         intro,body=f.read_text().split('\n---\n',1)
-        note=f'''\n**npm 安装版** 使用本机已配置的 PoB 计算环境。下文中执行脚本的命令统一改用
-`npx poe2-skills@{pkg["version"]} run {f.parent.name} <脚本文件名.py> [原参数]`，无需另装 Python。
-例如列出可用技能可运行 `npx poe2-skills@{pkg["version"]} run poe2-coach coach.py skills`。
-环境故障运行 `npx poe2-skills doctor`。不要把角色资料提交给安装器或上传到第三方。\n'''
+        note=f'\nnpm 版统一用 `npx poe2-skills@{pkg["version"]} run {f.parent.name} <脚本.py> [原参数]`。故障用 `npx poe2-skills doctor`。勿上传角色资料。\n'
         (p/name).write_text(intro+'\n---\n'+note+body)
 assert set(checks)=={str(f.relative_to(p)) for f in (p/'skills').rglob('*') if f.is_file()}
 files=[f for d in ['skills','bridge','native'] for f in (p/d).rglob('*') if f.is_file()]+[p/f for f in ['engine.zip','platforms.json','selftest.py']]

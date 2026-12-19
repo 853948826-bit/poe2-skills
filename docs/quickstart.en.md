@@ -1,4 +1,4 @@
-11 AI skills for Path of Exile 2. Check why your character dies, compare gear swaps and flag dangerous waystone mods in Claude Code, Codex, WorkBuddy or DeepSeek Harness.
+12 AI skills for Path of Exile 2. Check why your character dies, compare gear swaps and flag dangerous waystone mods in Claude Code, Codex, WorkBuddy or DeepSeek Harness.
 
 ## Install with one command
 
@@ -13,6 +13,12 @@ If npm prompts you, check that the package is [poe2-skills](https://www.npmjs.co
 After installation, restart your assistant or open a new session. Send your build from the steps below along with a question like this one.
 
 > Use poe2-coach to check my build. Verify my main skill and weapon sets first. Why do I lose life when I stop attacking a boss? Which three changes should I make first?
+
+## Look up screenshot stats
+
+Ask a vision assistant to use poe2-ocr on a cropped panel, or run `npx poe2-skills ocr --image "panel.png" --query "fire resistance"` locally after installation. Local image input requires macOS Swift with Vision or Tesseract with matching languages on PATH. Both are optional. Use `--stdin` instead of `--image "panel.png"` for pasted lines. The default response fits 3 hits and 1200 bytes. Check uncertain signs against the image. Images already sent to an assistant can still incur charges.
+
+No automatic storage. Crop out personal information before adding `--save tank-panel --set 1` to store filtered lines locally in `~/.poe2-skills/ocr.sqlite`. This replaces the same alias and weapon set. Query with `npx poe2-skills ocr --recall tank-panel --set 1 --query "cold resistance"`. Delete with `npx poe2-skills ocr --forget tank-panel --set 1`.
 
 ## Import your own character on the global servers
 
