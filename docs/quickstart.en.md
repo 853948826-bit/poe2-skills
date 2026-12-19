@@ -54,4 +54,4 @@ Send the WeGame character share link to `poe2-coach` for a snapshot of gear, ski
 | Update | `npx poe2-skills@latest` |
 | Pick one assistant | `npx poe2-skills --agent codex` or use `claude`, `workbuddy` or `dsh` |
 
-If you selected an assistant, pass the same `--agent` option to `doctor`. This release expects the PoE2 1.0 passive tree. Convert older builds in PoB, verify them and export again. Tested on Apple Silicon. Windows x64, Linux x64/arm64 and Intel Macs still need on-device testing.
+If you selected an assistant, pass the same `--agent` option to `doctor`. This release expects the PoE2 1.0 passive tree. Convert older builds in PoB, verify them and export again. Tested on Apple Silicon and [Windows Server 2022 x64](https://github.com/853948826-bit/poe2-skills/actions/runs/50528883552). Use Node.js x64 on Windows. Linux x64/arm64 and Intel Macs still need on-device testing.

@@ -69,4 +69,4 @@ npx poe2-skills ocr --forget tank-panel --set 1
 | 更新到最新版 | `npx poe2-skills@latest` |
 | 只装到指定助手 | `npx poe2-skills --agent codex`，也可选 `claude`、`workbuddy`、`dsh` |
 
-指定助手后，自检也要带上相同的 `--agent`。这版计算使用 PoE2 1.0 天赋树，旧构筑请先在 PoB 中转换、核对并重新导出。macOS Apple Silicon 已实测，Windows x64、Linux x64/arm64 和 Intel Mac 尚待真机验证。
+指定助手后，自检也要带上相同的 `--agent`。这版计算使用 PoE2 1.0 天赋树，旧构筑请先在 PoB 中转换、核对并重新导出。已在 macOS Apple Silicon 和 [Windows Server 2022 x64](https://github.com/853948826-bit/poe2-skills/actions/runs/50528883552) 实测。Windows 使用 Node.js x64。Linux x64/arm64 和 Intel Mac 尚待真机验证。

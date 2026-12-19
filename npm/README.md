@@ -42,7 +42,7 @@ npx poe2-skills ocr --forget tank-panel --set 1
 - 首次安装需联网。没有相应版本的 uv 时从 PyPI 获取并校验 SHA-256，使用 uv 按锁文件安装依赖。缺少 Python 时由 uv 自动获取，可能需要访问 GitHub。网络中断可重试。
 - 本地验证创建构筑、生命值、两套武器切换、分享码导出及重新导入，通过后才安装技能。安装过程不读取或上传角色资料。分析在线角色或查询在线数据时，相关脚本需要联网。
 - 相同内容跳过，同名技能升级前备份到 skills 同级的 .poe2-backup 目录。发现 Full 时停止，避免降级。自定义目录须为独立技能目录。
-- 适配 macOS arm64/x64、Windows x64、Linux glibc x64/arm64。已在 macOS arm64 验证，其他平台需真机验证。保留系统运行库。Windows 需要现代 Windows 的通用运行库与 VC 运行库，Linux 需要系统 zlib。
+- 适配 macOS arm64/x64、Windows x64、Linux glibc x64/arm64。已在 macOS arm64、Windows Server 2022 x64 验证，Windows 请用 Node.js x64。保留系统运行库。Windows 需要现代 Windows 的通用运行库与 VC 运行库，Linux 需要系统 zlib。
 
 ## 检查与使用
 
@@ -64,4 +64,4 @@ npx poe2-skills@latest
 
 截图查数、教练、剧情、装备系统、物品检查、技能宝石、天赋优化、流派参考、地图词缀、异界天赋、掉落过滤器和画面设置。资料版本见 VERSION。旧版天赋树请先在 PoB 中转换并核对。PoB 模拟取决于构筑设置，无法自动获取游戏实时面板。
 
-第三方组件和来源见 NOTICE.md、POB-LICENSE.md、bridge/LICENSE.md 及 native 下的版权声明。本工具与 Grinding Gear Games 或 Path of Building 团队无隶属关系。
+第三方组件和来源见 NOTICE.md、POB-LICENSE.md、bridge/LICENSE.md 及 ocr/LICENSE 和 native 下的版权声明。本工具与 Grinding Gear Games 或 Path of Building 团队无隶属关系。

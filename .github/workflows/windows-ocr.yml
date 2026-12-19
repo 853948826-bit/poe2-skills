@@ -34,4 +34,6 @@ jobs:
           python tools/audit.py
       - name: Clean install, bilingual OCR, offline recall and repair
         working-directory: npm
+        env:
+          TEST_REGISTRY: ${{ github.event_name == 'workflow_dispatch' }}
         run: ./tools/windows-test.ps1
