@@ -1,0 +1,51 @@
+给《流放之路 2》玩家的 11 个 AI 技能。用自己的角色做生存体检、比较换装收益、筛掉危险地图词缀。支持 Claude Code、Codex、WorkBuddy 和 DeepSeek Harness。
+
+## 一键安装
+
+先装好 [Node.js 20 或更高版本](https://nodejs.org/zh-cn/download) 和上面任一款本地助手。在电脑终端或 Windows 命令提示符中运行
+
+```sh
+npx poe2-skills
+```
+
+首次若 npm 询问是否安装，核对包名为 [poe2-skills](https://www.npmjs.com/package/poe2-skills) 后输入 `y`。安装器会检测助手目录，配置 Python 3.12、LuaJIT 和本地 Path of Building（PoB）计算引擎，再实测双武器切换与分享码导入。首次下载需要联网，可能要等几分钟。已有构筑码的玩家无需安装 PoB 桌面版。
+
+看到「安装完成」后，重启助手或新开会话。按下文准备好构筑，把它和这句话一起发给助手。
+
+> 用 poe2-coach 给我的 BD 做生存体检。先核对主技能和武器组，再看我打 Boss 停手时为什么掉血，列出最值得改的三项。
+
+## 国际服如何导入自己的角色
+
+### 方法一 · 在 poe.ninja 找得到角色
+
+1. 打开 [poe.ninja 的 PoE2 Builds](https://poe.ninja/poe2/builds)，选对应赛季和模式，在角色列表的 **Name** 栏输入角色名，打开自己的角色页。
+2. 核对等级和 **Last fetched** 时间。找到 **Import Code for Path of Building**，在输入框内全选并复制整段长码。装备旁的复制按钮只会复制单件物品。
+3. 把长码发给助手即可。也可复制该区域的 `pob2://poeninja/…` 链接，或使用 `https://poe.ninja/poe2/pob/…` 构筑链接。请保留完整参数。浏览器地址栏里的 `/builds/…/character/…` 是角色展示页，不能直接给计算脚本使用。
+
+**无需先转成 pobb.in。** 如果搜不到角色、刚换过装备，或助手无法访问网站，请用下面的方法。
+
+### 方法二 · 从自己的游戏账号导入最新角色
+
+1. 打开 [Path of Building Community 的 PoE2 桌面版](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest)，新建构筑，进入 **Import/Export Build**。
+2. 在 **Character Import** 中点 **Authorize with Path of Exile**，自己在游戏官方网页完成授权。选择对应平台，点 **Start**，再选赛季和角色。
+3. 依次点 **Passive Tree and Jewels** 和 **Items and Skills**。要分析两套武器，请取消勾选 **Ignore weapon swap**。核对主技能、武器组、装备和天赋。
+4. 在 **Build Sharing** 点 **Generate → Copy**，把构筑码发给助手。也可保存构筑，直接把本地 `.xml` 文件路径交给能读取该文件的助手。
+
+### 需要短链接时
+
+在 PoB 的 **Build Sharing** 点 **Generate**，在下拉框选 **pobb.in**，再点 **Share**，复制生成的 `https://pobb.in/…` 链接。也可将长码粘贴到 [pobb.in](https://pobb.in/) 并点 **Create**。这一步会把构筑上传至第三方，持链接的人可以查看。分享前检查备注等个人信息。不要把密码、Cookie、令牌或登录授权链接发给助手。
+
+## 国服 WeGame
+
+把 WeGame 游戏助手生成的角色分享链接发给 `poe2-coach`。分享页能用于查看装备、技能与天赋快照。分析暴毙时请补充两套武器各自的战斗面板。精确计算最大承伤和换装收益还需要 PoB 构筑。
+
+## 检查与更新
+
+| 想做什么 | 终端命令 |
+|---|---|
+| 预览安装位置 | `npx poe2-skills --dry-run` |
+| 检查技能和 PoB | `npx poe2-skills doctor` |
+| 更新到最新版 | `npx poe2-skills@latest` |
+| 只装到指定助手 | `npx poe2-skills --agent codex`，也可选 `claude`、`workbuddy`、`dsh` |
+
+指定助手后，自检也要带上相同的 `--agent`。这版计算使用 PoE2 1.0 天赋树，旧构筑请先在 PoB 中转换、核对并重新导出。macOS Apple Silicon 已实测，Windows x64、Linux x64/arm64 和 Intel Mac 尚待真机验证。

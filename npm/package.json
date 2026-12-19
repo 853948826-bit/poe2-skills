@@ -1,0 +1,41 @@
+{
+  "name": "poe2-skills",
+  "version": "2026.12.18",
+  "description": "流放之路 2 AI 助手 Lite，一键部署 11 个技能与本地 Path of Building 计算环境",
+  "license": "MIT",
+  "homepage": "https://github.com/853948826-bit/poe2-skills",
+  "keywords": [
+    "poe2",
+    "path-of-exile-2",
+    "path-of-building",
+    "agent-skills",
+    "codex",
+    "claude-code"
+  ],
+  "bin": {
+    "poe2-skills": "cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "cli.js",
+    "native",
+    "selftest.py",
+    "platforms.json",
+    "bridge",
+    "engine.zip",
+    "skills",
+    "checks.json",
+    "NOTICE.md",
+    "POB-LICENSE.md",
+    "VERSION"
+  ],
+  "dependencies": {
+    "fflate": "0.8.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

@@ -94,6 +94,8 @@ def stage(edition, version, out):
 
 
 SETUP = """```bash
+# Run from the unzipped directory
+PKG="$PWD"
 # 1. tools
 brew install luajit uv            # Linux: luajit libluajit-5.1-dev, and uv from astral.sh
 
@@ -107,8 +109,7 @@ git clone --depth 1 https://github.com/starwing/luautf8.git ~/dev/third_party/lu
 cc -O2 -fPIC -bundle -undefined dynamic_lookup -I"$(brew --prefix luajit)/include/luajit-2.1" \\
    ~/dev/third_party/luautf8/lutf8lib.c -o ~/dev/PathOfBuilding-PoE2/runtime/lua-utf8.so   # Linux: -shared instead of -bundle -undefined dynamic_lookup
 
-# 4. pob-mcp with the fixes shipped in this package (run from the unzipped folder)
-PKG="$PWD"
+# 4. pob-mcp with the fixes shipped in this package
 git clone https://github.com/juddisjudd/pob-mcp.git ~/dev/pob-mcp
 cd ~/dev/pob-mcp && git checkout "$(cat "$PKG/pob-mcp/BASE_COMMIT")" && git apply "$PKG/pob-mcp/pob-mcp-fixes.patch" && uv sync
 ```
@@ -117,13 +118,20 @@ Other locations: set `POB_MCP_DIR` and `POB_MCP_SOURCE_DIR`. Tested on macOS (Ap
 
 def readme_en(edition, version, rows, need):
     table = "\n".join(f"| `{n}` | {need(n)} | {en} |" for n, en, _ in rows)
-    return f"""# poe2-skills {version} ({edition})
-
-Path of Exile 2 skills for AI agents: Claude Code, WorkBuddy and DeepSeek Harness (dsh). Each skill works with the player:
+    intro = (ROOT / "docs/quickstart.en.md").read_text(encoding="utf-8").strip() if edition == "lite" else f"""Path of Exile 2 skills for AI agents: Claude Code, WorkBuddy and DeepSeek Harness (dsh). Each skill works with the player:
 it asks first, computes with the real Path of Building engine where it can, labels every claim by source, and lets the
 player decide. The skills never trade, buy or log in for the player.
 
-{EDITIONS[edition][0]}
+{EDITIONS[edition][0]}"""
+    install = """**[Manual ZIP installation](https://github.com/853948826-bit/poe2-skills/releases/latest)** is optional. The npm installer already sets up PoB. If you use the ZIP instead, skills marked PoB need the manual setup below. Other skills need Python 3.9+.
+
+## Manual ZIP installation""" if edition == "lite" else """PoB = needs Path of Building and pob-mcp set up once (below). "PoB data" = only its crafting part reads PoB's data files.
+The others need only Python 3.9+.
+
+## Install"""
+    return f"""# poe2-skills {version} ({edition})
+
+{intro}
 
 ## Skills
 
@@ -131,10 +139,7 @@ player decide. The skills never trade, buy or log in for the player.
 |---|---|---|
 {table}
 
-"PoB" = needs Path of Building and pob-mcp set up once (below). "PoB data" = only its crafting part reads PoB's data files.
-The others need only Python 3.9+.
-
-## Install
+{install}
 
 ```bash
 unzip poe2-skills-{edition}-{version}.zip && cd poe2-skills-{edition}-{version}
@@ -147,7 +152,7 @@ before each change and runs `python3 install.py --doctor` at the end. Player com
 Lite edition source: https://github.com/853948826-bit/poe2-skills
 Then ask your agent in plain words, for example "my build keeps getting one-shot in maps" or "make me a loot filter".
 
-## Requirements (skills marked PoB)
+## Requirements for manual PoB setup
 
 {SETUP}
 
@@ -171,12 +176,18 @@ Path of Building team.
 
 def readme_zh(edition, version, rows, need):
     table = "\n".join(f"| `{n}` | {need(n)} | {zh} |" for n, _, zh in rows)
-    return f"""# poe2-skills {version}（{ "精简版" if edition == "lite" else "全量版"}）
-
-给 AI 助手用的《流放之路2》skill，支持 Claude Code、WorkBuddy、DeepSeek Harness（dsh）。每个 skill 都和玩家一起完成：
+    intro = (ROOT / "docs/quickstart.zh-CN.md").read_text(encoding="utf-8").strip() if edition == "lite" else f"""给 AI 助手用的《流放之路2》skill，支持 Claude Code、WorkBuddy、DeepSeek Harness（dsh）。每个 skill 都和玩家一起完成：
 先问情况，能算的用真实的 Path of Building 引擎算，每条结论标明来源，最后由玩家决定。skill 从不替玩家交易、购买或登录。
 
-{EDITIONS[edition][1]}
+{EDITIONS[edition][1]}"""
+    install = """**已用 npx 安装的玩家可以跳过以下两节。** 如果选用 [Lite ZIP 安装包](https://github.com/853948826-bit/poe2-skills/releases/latest)，标注 PoB 的技能需要手动配置计算环境，其余技能只需 Python 3.9+。
+
+## 手动安装 ZIP""" if edition == "lite" else """「PoB」表示需要先装一次 Path of Building 和 pob-mcp（见下文）；「PoB data」表示只有制作部分读取 PoB 的数据文件。其余只需 Python 3.9+。
+
+## 安装"""
+    return f"""# poe2-skills {version}（{ "精简版" if edition == "lite" else "全量版"}）
+
+{intro}
 
 ## 包含的 skill
 
@@ -184,9 +195,7 @@ def readme_zh(edition, version, rows, need):
 |---|---|---|
 {table}
 
-「PoB」表示需要先装一次 Path of Building 和 pob-mcp（见下文）；「PoB data」表示只有制作部分读取 PoB 的数据文件。其余只需 Python 3.9+。
-
-## 安装
+{install}
 
 ```bash
 unzip poe2-skills-{edition}-{version}.zip && cd poe2-skills-{edition}-{version}
@@ -199,7 +208,7 @@ python3 install.py --dry-run    # 先看会改什么
 **不会用命令行？** 把本文件夹里的 `AI安装指引.md` 交给你的 AI 助手，说「按这个文档帮我安装」，它会征得你同意后一步步装好并自检。
 玩家使用说明见 `使用说明.md`。游戏交流 QQ 群：1049254540。精简版开源仓库：https://github.com/853948826-bit/poe2-skills
 
-## 运行环境（标了 PoB 的 skill）
+## 手动安装的 PoB 环境
 
 步骤见英文 README.md 的 Requirements 一节（命令相同）。已在 macOS（Apple Silicon）上测试；Linux 应同样可用；Windows 尚未测试。
 

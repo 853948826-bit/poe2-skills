@@ -1,5 +1,7 @@
 # AI 安装指引：流放之路2 技能包
 
+> **精简版推荐安装方式** 已有 Node.js 20+ 时，先用 `npx poe2-skills --dry-run` 预览。按玩家意愿执行 `npx poe2-skills`，再运行 `npx poe2-skills doctor`。自检通过后提醒玩家新开会话，跳过下文。以下是 ZIP 手动安装流程。完整版请使用对应安装包。
+
 升级时请保留原引擎与旧桥接，另用空目录安装第 2 至 4 步。助手环境中设置 `POB_MCP_SOURCE_DIR`、`POB_MCP_DIR` 指向新目录。PoB 固定 3a815eb，旧补丁与新引擎不能混用。安装和自检使用相同的 `--agent` 或 `--dest` 参数，例如 `python3 install.py --doctor --agent claude`。从 Full 改用 Lite 时如出现保留模块提示，请先让用户确认是否备份移出，避免误删。
 
 

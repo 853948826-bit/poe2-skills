@@ -1,0 +1,32 @@
+{
+  "darwin-arm64": {
+    "url": "https://files.pythonhosted.org/packages/4b/40/b08c15b1f886c90739241f121b0d9f786ffecc2a682b1e75f29cfb377a7e/uv-0.12.18-py3-none-macosx_11_0_arm64.whl",
+    "sha256": "9aa0ef69c7cb2aff485a0e9ce46feeb7b6dbeef3d796ffd04b944cf355ba8334",
+    "lua": "https://conda.anaconda.org/conda-forge/osx-arm64/luajit-2.1.1744318430-h1a92334_0.conda",
+    "luaHash": "51cadbc5cc111fb0f8804c501603e22d03af38285f75f393c289b254408f47ed"
+  },
+  "darwin-x64": {
+    "url": "https://files.pythonhosted.org/packages/c1/5d/a00b39652484c4d0a25532f15b701e0959d15803608b9cc35c336d2cf243/uv-0.12.18-py3-none-macosx_10_12_x86_64.whl",
+    "sha256": "799dcef1ef97ab6491b34f5827e2da8dd9153d65be056c779b60a2d4d3d6c45b",
+    "lua": "https://conda.anaconda.org/conda-forge/osx-64/luajit-2.1.1744318430-ha3d0635_0.conda",
+    "luaHash": "6a3d047c18b879867bb63c2ce44c36b3561c76d22ee173cbd710113433ac8454"
+  },
+  "linux-arm64": {
+    "url": "https://files.pythonhosted.org/packages/20/6c/b1f6c714dd960bd6ed57f522051af278a6f811a71a5c1598d141164f7ec7/uv-0.12.18-py3-none-manylinux_2_28_aarch64.whl",
+    "sha256": "328abf19b5992b4846f96d1d4440cdd9e0b7d20c0f00b0644e68ca8cfb561c26",
+    "lua": "https://conda.anaconda.org/conda-forge/linux-aarch64/luajit-2.1.1744318430-h80f16a2_0.conda",
+    "luaHash": "5dcc1b13460cededda1d86d877fe16d60864cfa795513a712a31b382b667c066"
+  },
+  "linux-x64": {
+    "url": "https://files.pythonhosted.org/packages/67/67/def11543e7bd3b4219ca29afd66f3accab641324bd2e426cb788083c56c5/uv-0.12.18-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "sha256": "fbe0489871e74ebfb70379a32526c62b9fb615acf13576b9f19bc09a142f62b0",
+    "lua": "https://conda.anaconda.org/conda-forge/linux-64/luajit-2.1.1744318430-h280c20c_0.conda",
+    "luaHash": "ba8559635ebee997cfb3fe3ade3131bcae487e4b6e858770c2f0dc597b700044"
+  },
+  "win32-x64": {
+    "url": "https://files.pythonhosted.org/packages/86/b3/5f33b9bad8cb875ed547ef8aa403d423a2610f23f619f687308761dd02e1/uv-0.12.18-py3-none-win_amd64.whl",
+    "sha256": "0a3c4e415515bd4c24c7516523d9042a2957ce716423e193f8b2be9fb8773340",
+    "lua": "https://conda.anaconda.org/conda-forge/win-64/luajit-2.1.1744318430-h6a83c73_0.conda",
+    "luaHash": "57c3f176e63246a9960ed830f6c49228f629db6641b87fc399b628208156be47"
+  }
+}

@@ -1,0 +1,6 @@
+/node_modules/
+/native/
+/bridge/
+/skills/
+/engine.zip
+*.tgz
