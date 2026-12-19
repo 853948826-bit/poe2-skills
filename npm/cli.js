@@ -64,8 +64,12 @@ async function getUv() {
   const bin=windows?'uv.exe':'uv'
   const local=path.join(root,bin)
   const wheel=path.join(store,'uv-0.12.18-'+key+'.whl')
-  const current=spawnSync('uv',['--version'],{env,encoding:'utf8',cwd:root,timeout:10000})
-  if(/^uv 0\.12\.18\b/.test(current.stdout||'')) return 'uv'
+  // Windows searches cwd for uv.exe. A second install runs sync from a different cwd.
+  // Always restore and use the absolute path of our verified Windows binary.
+  if(!windows) {
+    const current=spawnSync('uv',['--version'],{env,encoding:'utf8',cwd:root,timeout:10000})
+    if(/^uv 0\.12\.18\b/.test(current.stdout||'')) return 'uv'
+  }
   let bytes
   if(matches(wheel,platform.sha256)) bytes=fs.readFileSync(wheel)
   else {
