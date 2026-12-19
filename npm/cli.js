@@ -108,7 +108,7 @@ async function setup() {
   const uv=await getUv()
   log('正在配置 Python 3.12 和锁定版本的依赖，首次安装可能需要几分钟…')
   execute(uv,['sync','--no-config','--no-dev','--no-install-project','--frozen','--python','3.12','--no-progress'],bridge,1800000)
-  const site=execute(python,['-I','-c','import sysconfig;print(sysconfig.get_path("purelib"))'])
+  const site=execute(python,['-I','-X','utf8','-c','import sysconfig;print(sysconfig.get_path("purelib"))'])
   if(!fs.realpathSync(site).startsWith(fs.realpathSync(venv)+path.sep)) fail('Python 目录超出本地虚拟环境')
   save(path.join(site,'poe2.pth'),'import sys; sys.path.insert(0,sys.prefix + "/../src"); import poe2env\n')
 }
@@ -129,7 +129,7 @@ function testOCR() {
 function test() {
   if(!fs.existsSync(python)) fail('尚未配置 Python，请运行 npx poe2-skills')
   log('正在用 PoB 创建构筑，检查生命和两套武器…')
-  const result=execute(python,['-I',here('selftest.py')])
+  const result=execute(python,['-I','-X','utf8',here('selftest.py')])
   if(!result.includes('PoB OK')) fail('PoB 自检失败')
   return result
 }
